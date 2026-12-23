@@ -12,7 +12,7 @@
       background: #0b0906;
     }
 
-    main {
+    .cover {
       display: grid;
       min-height: 100svh;
       align-items: center;
@@ -45,11 +45,64 @@
         height: clamp(96vw, 50svh, 133.333vw);
       }
     }
+
+    .story {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-rows: 100%;
+      height: min(110vw, 100svh - 64px);
+    }
+
+    .story img {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      object-fit: cover;
+    }
+
+    .story .look {
+      width: auto;
+      aspect-ratio: 2 / 3;
+      max-width: 64vw;
+    }
+
+    .story .dinner { object-position: 23% center; }
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      padding: 0 4vw;
+    }
+
+    footer a {
+      padding: 16px 0;
+      color: #fff1d8;
+      font: 11px Arial, sans-serif;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; text-underline-offset: 5px; }
   </style>
 </head>
 <body>
   <main>
-    <h1 aria-label="Encore Danse"></h1>
+    <div class="cover" id="top">
+      <h1 aria-label="Encore Danse"></h1>
+    </div>
+    <section class="story" aria-label="La dernière danse">
+      <img src="last-swim.jpg" alt="A last swim in the golden evening light">
+      <img class="look" src="last-dance.jpg" alt="A woman dancing beside the DJ booth in a flared black mini dress with an open back and gold clasp">
+      <img class="dinner" src="dinner-on-deck.jpg" alt="Candlelit dinner on deck overlooking the bay">
+    </section>
   </main>
+  <footer>
+    <a href="https://www.instagram.com/encoredanse/">@encoredanse ↗</a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
 </body>
 </html>
