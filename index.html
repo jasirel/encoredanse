@@ -45,98 +45,125 @@
         height: clamp(96vw, 50svh, 133.333vw);
       }
     }
-
-    .story, footer {
-      background: #f7f5ef;
-      color: #191816;
-    }
-
-    .story {
+    .scene {
+      --focus: 0;
       display: grid;
-      grid-template-columns: 1fr min(39vw, 50svh) 1fr;
-      gap: 5vw;
-      align-items: center;
-      justify-items: center;
-      min-height: calc(100svh - 64px);
-      box-sizing: border-box;
-      padding: 6svh 6vw 3svh;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: 100%;
+      height: 100svh;
+      overflow: hidden;
+      background: #0b0906;
     }
 
-    figure { margin: 0; width: min(100%, 32svh); }
-    .look { width: 100%; }
-    .swim { margin-top: 12vw; }
-    .dinner { margin-bottom: 12vw; }
-
-    figure a { display: block; cursor: zoom-in; }
-    figure img { width: 100%; height: auto; display: block; }
-    figcaption {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-top: 10px;
-      font: italic 17px 'Times New Roman', serif;
-    }
-
-    time { font: 10px 'Courier New', monospace; letter-spacing: .06em; }
-
-    @media (max-aspect-ratio: 1/1) {
-      .story {
-        grid-template-columns: 1fr 1fr;
-        gap: 6vw 4vw;
-        padding: 8vw 5vw 4vw;
-        align-content: center;
-      }
-
-      .look { grid-area: 1 / 1 / 2 / 3; width: min(91%, 37svh); }
-      .swim, .dinner { margin: 0; align-self: start; width: min(100%, 30svh); }
-      .swim img, .dinner img { aspect-ratio: 1; object-fit: cover; }
-      figcaption { font-size: 15px; }
-    }
-
-    dialog {
-      margin: 0;
-      padding: 0;
-      border: 0;
+    .scene img {
       width: 100%;
       height: 100%;
-      max-width: none;
-      max-height: none;
-      background: #0b0a09;
+      min-height: 0;
+      min-width: 0;
+      object-fit: cover;
     }
 
-    html:has(dialog[open]) { overflow: hidden; }
-    dialog img { display: block; width: 100%; height: 100%; object-fit: contain; cursor: zoom-out; }
-    dialog button {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background: #0b0a0999;
-      border: none;
-      color: white;
-      font: 28px Arial, sans-serif;
-      width: 44px;
-      height: 44px;
-      cursor: pointer;
+    .scene img:nth-child(2) {
+      z-index: 1;
+      transform-origin: 50% 30%;
+      transform: scale(calc(1 + .58 * var(--focus)));
     }
 
-    footer {
+    .chapter:last-child img:nth-child(2) { object-position: center 27%; }
+
+    @media (aspect-ratio > 1/1) {
+      .chapter:last-child img:nth-child(2) { transform-origin: 50% 43%; }
+    }
+
+    .scene img:first-child,
+    .scene img:last-child {
+      opacity: calc(1 - .65 * var(--focus));
+      transform: translateX(calc(var(--offset) * var(--focus)));
+    }
+
+    .scene img:first-child { --offset: -24%; }
+    .scene img:last-child { --offset: 24%; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .motion .chapter {
+        height: 240svh;
+      }
+
+      .motion .scene {
+        position: sticky;
+        top: 0;
+      }
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .scene {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 62% 38%;
+      }
+
+      .scene img:nth-child(2) {
+        grid-column: span 2;
+        grid-row: 1;
+        transform-origin: 50% 0;
+        transform: scale(calc(1 + .42 * var(--focus)));
+      }
+
+      .scene img:first-child,
+      .scene img:last-child {
+        transform: translateY(calc(28% * var(--focus)));
+      }
+    }
+
+    .bar {
+      position: relative;
+      background: #0b0906;
+      color: #fff1d8;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 64px;
-      padding: 0 4vw;
+      padding: 1.5rem 4vw;
     }
 
-    footer a {
-      padding: 16px 0;
+    footer.bar {
+      margin-top: -94px;
+      background: linear-gradient(transparent, #0b0906db);
+      text-shadow: 0 1px 5px #000;
+    }
+
+    h2 {
+      margin: 0;
+      font: italic 400 clamp(24px, 3.8vw, 68px) Georgia, serif;
+      letter-spacing: -.04em;
+    }
+
+    button, a {
+      background: none;
+      border: 0;
       color: inherit;
-      font: 11px Arial, sans-serif;
+      cursor: pointer;
+      font: 500 11px Arial, sans-serif;
       letter-spacing: .12em;
       text-transform: uppercase;
       text-decoration: none;
+      padding: 16px 0;
+      line-height: 14px;
     }
 
-    footer a:hover { text-decoration: underline; text-underline-offset: 5px; }
+    button:hover, a:hover { text-decoration: underline; text-underline-offset: 5px; }
+    dialog {
+      border: 0;
+      padding: 0;
+      max-width: none;
+      max-height: none;
+      width: 100%;
+      height: 100%;
+      background: #080808;
+    }
+
+    html:has(dialog[open]) { overflow: hidden; }
+    dialog[open] { display: grid; grid-template-rows: 1fr auto; }
+    dialog img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+    dialog .bar { padding-block: 8px; background: transparent; }
   </style>
 </head>
 <body>
@@ -144,44 +171,126 @@
     <div class="cover" id="top">
       <h1 aria-label="Encore Danse"></h1>
     </div>
-    <section class="story" aria-label="La dernière danse">
-      <!-- Anya Chernykh, Unsplash TLtLA2gMoac -->
-      <figure class="swim">
-        <a href="swim.jpg"><img src="swim.jpg" width="1200" height="1803" alt="A swimmer cutting through the water beside a cliff"></a>
-        <figcaption lang="fr">La baignade <time>18:20</time></figcaption>
-      </figure>
-      <figure class="look">
-        <a href="quatre-heures.jpg"><img src="quatre-heures.jpg" width="1024" height="1536" alt="A dancer turning in a black mini dress with an oval open back"></a>
-        <figcaption lang="fr">La dernière danse <time>04:37</time></figcaption>
-      </figure>
-      <!-- Max Griss, Unsplash JE2TskHX4Wc -->
-      <figure class="dinner">
-        <a href="candlelight.jpg"><img src="candlelight.jpg" width="1200" height="1500" alt="Candlelight reflected in glasses at the dinner table"></a>
-        <figcaption lang="fr">Le dîner <time>21:15</time></figcaption>
-      </figure>
+    <section aria-labelledby="title">
+      <header class="bar">
+        <h2 id="title" lang="fr">La dernière danse</h2>
+        <button id="play" aria-haspopup="dialog">▶ Play</button>
+      </header>
+      <div class="chapter">
+        <div class="scene">
+          <img src="riviera.jpg" alt="A white wake curling around the pine-lined bay">
+          <img src="silk.jpg" alt="Ivory silk catching the wind on deck">
+          <img src="clay.jpg" alt="Palm shadows on a clay tennis court by the sea">
+        </div>
+      </div>
+      <div class="chapter">
+        <div class="scene">
+          <img loading="lazy" src="sail.jpg" alt="An ivory sail lit by the setting sun">
+          <img loading="lazy" src="garnet.jpg" alt="A burgundy one-shoulder dress with a matching scarf blowing in the evening breeze">
+          <img loading="lazy" src="terrace.jpg" alt="Candlelit coupes on a terrace at dusk">
+        </div>
+      </div>
+      <div class="chapter">
+        <div class="scene">
+          <img loading="lazy" src="moonlight.jpg" alt="A crescent moon above a glittering bay">
+          <img loading="lazy" src="dance.jpg" alt="A woman in a black slip dress laughing on the dance floor">
+          <img loading="lazy" src="pool.jpg" alt="Golden reflections rippling across the pool after dark">
+        </div>
+      </div>
     </section>
   </main>
-  <footer>
+  <footer class="bar">
     <a href="https://www.instagram.com/encoredanse/">@encoredanse ↗</a>
     <a href="#top">Back to top ↑</a>
   </footer>
-  <dialog aria-label="Photograph">
+  <dialog aria-labelledby="title">
     <img alt="">
-    <button aria-label="Close">×</button>
+    <div class="bar">
+      <button id="previous">Previous</button>
+      <button id="toggle">Pause</button>
+      <button id="next">Next</button>
+      <button id="close">Close</button>
+    </div>
   </dialog>
   <script>
-    const viewer = document.querySelector('dialog');
-    const enlarged = viewer.querySelector('img');
-    for (const link of document.querySelectorAll('figure a')) {
-      link.addEventListener('click', event => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        enlarged.src = link.href;
-        enlarged.alt = link.querySelector('img').alt;
-        viewer.showModal();
+    const scenes = Array.from(document.querySelectorAll('.scene'));
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    let pendingFrame;
+
+    function updateFocus() {
+      pendingFrame = null;
+      const levels = scenes.map(scene => {
+        const bounds = scene.parentElement.getBoundingClientRect();
+        const travel = bounds.height - scene.offsetHeight;
+        const progress = travel > 0 ? -bounds.top / travel : 0;
+        // Ease in and out over equal distances, holding the portrait at the midpoint.
+        const edge = Math.min(progress, 1 - progress);
+        const t = Math.max(0, Math.min(1, edge / .42));
+        return t * t * (3 - 2 * t);
+      });
+      scenes.forEach((scene, index) => {
+        scene.style.setProperty('--focus', levels[index]);
       });
     }
-    viewer.addEventListener('click', () => viewer.close());
+
+    function scheduleFocus() {
+      if (!pendingFrame) pendingFrame = requestAnimationFrame(updateFocus);
+    }
+
+    function configureMotion() {
+      document.documentElement.classList.toggle('motion', motion.matches);
+      if (motion.matches) {
+        window.addEventListener('scroll', scheduleFocus, { passive: true });
+        window.addEventListener('resize', scheduleFocus);
+      } else {
+        window.removeEventListener('scroll', scheduleFocus);
+        window.removeEventListener('resize', scheduleFocus);
+      }
+      scheduleFocus();
+    }
+
+    motion.addEventListener('change', configureMotion);
+    configureMotion();
+
+    const frames = document.querySelectorAll('.scene img');
+    const viewer = document.querySelector('dialog');
+    const still = viewer.querySelector('img');
+    const toggle = document.querySelector('#toggle');
+    let current = 0;
+    let timer;
+
+    function show(index) {
+      current = (index + frames.length) % frames.length;
+      still.src = frames[current].src;
+      still.alt = frames[current].alt;
+    }
+
+    function setPlaying(playing) {
+      clearInterval(timer);
+      timer = playing ? setInterval(() => show(current + 1), 1800) : null;
+      toggle.textContent = playing ? 'Pause' : 'Play';
+    }
+
+    function step(direction) {
+      setPlaying(false);
+      show(current + direction);
+    }
+
+    document.querySelector('#play').onclick = () => {
+      show(0);
+      viewer.showModal();
+      setPlaying(true);
+      toggle.focus();
+    };
+    toggle.onclick = () => setPlaying(!timer);
+    document.querySelector('#previous').onclick = () => step(-1);
+    document.querySelector('#next').onclick = () => step(1);
+    document.querySelector('#close').onclick = () => viewer.close();
+    viewer.onclose = () => setPlaying(false);
+    viewer.onkeydown = event => {
+      if (event.key === 'ArrowLeft') step(-1);
+      if (event.key === 'ArrowRight') step(1);
+    };
   </script>
 </body>
 </html>
