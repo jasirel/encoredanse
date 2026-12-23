@@ -12,7 +12,7 @@
       background: #0b0906;
     }
 
-    main {
+    .cover {
       display: grid;
       min-height: 100svh;
       align-items: center;
@@ -45,11 +45,175 @@
         height: clamp(96vw, 50svh, 133.333vw);
       }
     }
+    .scene {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: clamp(42vw, 100svh, 60vw);
+      background: #0b0906;
+    }
+
+    .scene img {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      object-fit: cover;
+    }
+
+    .finale {
+      height: max(38vw, 100svh - 94px);
+    }
+
+    .finale img:nth-child(2) { object-position: center 27%; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .scene {
+        position: sticky;
+        top: 0;
+      }
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .scene {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 62% 38%;
+        height: clamp(145vw, 100svh, 230vw);
+      }
+
+      .scene img:nth-child(2) {
+        grid-column: span 2;
+        grid-row: 1;
+      }
+
+      .finale { height: max(130vw, 100svh - 94px); }
+    }
+
+    .bar {
+      position: relative;
+      background: #0b0906;
+      color: #fff1d8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 4vw;
+    }
+
+    h2 {
+      margin: 0;
+      font: italic 400 clamp(24px, 3.8vw, 68px) Georgia, serif;
+      letter-spacing: -.04em;
+    }
+
+    button, a {
+      background: none;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      font: 500 11px Arial, sans-serif;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 16px 0;
+      line-height: 14px;
+    }
+
+    button:hover, a:hover { text-decoration: underline; text-underline-offset: 5px; }
+    dialog {
+      border: 0;
+      padding: 0;
+      max-width: none;
+      max-height: none;
+      width: 100%;
+      height: 100%;
+      background: #080808;
+    }
+
+    html:has(dialog[open]) { overflow: hidden; }
+    dialog[open] { display: grid; grid-template-rows: 1fr auto; }
+    dialog img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+    dialog .bar { padding-block: 8px; background: transparent; }
   </style>
 </head>
 <body>
   <main>
-    <h1 aria-label="Encore Danse"></h1>
+    <div class="cover" id="top">
+      <h1 aria-label="Encore Danse"></h1>
+    </div>
+    <section aria-labelledby="title">
+      <header class="bar">
+        <h2 id="title" lang="fr">La dernière danse</h2>
+        <button id="play" aria-haspopup="dialog">▶ Play</button>
+      </header>
+      <div class="scene">
+        <img src="riviera.jpg" alt="A white wake curling around the pine-lined bay">
+        <img src="silk.jpg" alt="Ivory silk catching the wind on deck">
+        <img src="court.jpg" alt="A tennis court between palms above the Mediterranean">
+      </div>
+      <div class="scene">
+        <img loading="lazy" src="yacht.jpg" alt="A yacht crossing the blue horizon">
+        <img loading="lazy" src="terrace.jpg" alt="Candlelit coupes on a terrace at dusk">
+        <img loading="lazy" src="stars.jpg" alt="A boat under a sky full of stars">
+      </div>
+      <div class="scene finale">
+        <img loading="lazy" src="lights.jpg" alt="Silhouettes beneath a column of light">
+        <img loading="lazy" src="dance.jpg" alt="A dancer laughing in the amber light">
+        <img loading="lazy" src="dawn.jpg" alt="Hands reaching into pale pink stage haze">
+      </div>
+    </section>
   </main>
+  <footer class="bar">
+    <a href="https://www.instagram.com/encoredanse/">@encoredanse ↗</a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+  <dialog aria-labelledby="title">
+    <img alt="">
+    <div class="bar">
+      <button id="previous">Previous</button>
+      <button id="toggle">Pause</button>
+      <button id="next">Next</button>
+      <button id="close">Close</button>
+    </div>
+  </dialog>
+  <script>
+    const frames = document.querySelectorAll('.scene img');
+    const viewer = document.querySelector('dialog');
+    const still = viewer.querySelector('img');
+    const toggle = document.querySelector('#toggle');
+    let current = 0;
+    let timer;
+
+    function show(index) {
+      current = (index + frames.length) % frames.length;
+      still.src = frames[current].src;
+      still.alt = frames[current].alt;
+    }
+
+    function setPlaying(playing) {
+      clearInterval(timer);
+      timer = playing ? setInterval(() => show(current + 1), 1800) : null;
+      toggle.textContent = playing ? 'Pause' : 'Play';
+    }
+
+    function step(direction) {
+      setPlaying(false);
+      show(current + direction);
+    }
+
+    document.querySelector('#play').onclick = () => {
+      show(0);
+      viewer.showModal();
+      setPlaying(true);
+      toggle.focus();
+    };
+    toggle.onclick = () => setPlaying(!timer);
+    document.querySelector('#previous').onclick = () => step(-1);
+    document.querySelector('#next').onclick = () => step(1);
+    document.querySelector('#close').onclick = () => viewer.close();
+    viewer.onclose = () => setPlaying(false);
+    viewer.onkeydown = event => {
+      if (event.key === 'ArrowLeft') step(-1);
+      if (event.key === 'ArrowRight') step(1);
+    };
+  </script>
 </body>
 </html>
