@@ -65,34 +65,45 @@
 
     .scene img:nth-child(2) {
       z-index: 1;
-      transform-origin: 50% 30%;
-      transform: scale(calc(1 + .58 * var(--focus)));
     }
 
-    .chapter:last-child img:nth-child(2) { object-position: center 27%; }
+    .scene:last-child img:nth-child(2) { object-position: center 27%; }
 
     @media (aspect-ratio > 1/1) {
-      .chapter:last-child img:nth-child(2) { transform-origin: 50% 43%; }
+      /* Open the center third to 65% and reveal the full photo before cropping in. */
+      .scene img:nth-child(2) {
+        place-self: center;
+        width: calc(100% + 95% * var(--focus));
+        height: calc(100% + 12% * var(--focus));
+        object-position: center 22%;
+      }
+
+      .scene:last-child img:nth-child(2) { object-position: center 33%; }
     }
 
     .scene img:first-child,
     .scene img:last-child {
-      opacity: calc(1 - .65 * var(--focus));
+      opacity: calc(1 - .48 * var(--focus));
       transform: translateX(calc(var(--offset) * var(--focus)));
     }
 
-    .scene img:first-child { --offset: -24%; }
-    .scene img:last-child { --offset: 24%; }
+    .scene img:first-child { --offset: -23.75%; }
+    .scene img:last-child { --offset: 23.75%; }
 
     @media (prefers-reduced-motion: no-preference) {
-      .motion .chapter {
-        height: 240svh;
+      .motion .gallery {
+        height: calc(100dvh + var(--travel));
       }
 
-      .motion .scene {
+      .motion .stage {
         position: sticky;
         top: 0;
+        height: 100dvh;
+        overflow: clip;
       }
+
+      .motion .strip, .motion .scene { height: 100%; }
+      .motion .strip { will-change: transform; }
     }
 
     @media (max-aspect-ratio: 1/1) {
@@ -106,6 +117,10 @@
         grid-row: 1;
         transform-origin: 50% 0;
         transform: scale(calc(1 + .42 * var(--focus)));
+      }
+
+      .scene:not(:last-child) img:nth-child(2) {
+        transform-origin: 66% 0;
       }
 
       .scene img:first-child,
@@ -176,25 +191,25 @@
         <h2 id="title" lang="fr">La dernière danse</h2>
         <button id="play" aria-haspopup="dialog">▶ Play</button>
       </header>
-      <div class="chapter">
-        <div class="scene">
-          <img src="riviera.jpg" alt="A white wake curling around the pine-lined bay">
-          <img src="silk.jpg" alt="Ivory silk catching the wind on deck">
-          <img src="clay.jpg" alt="Palm shadows on a clay tennis court by the sea">
-        </div>
-      </div>
-      <div class="chapter">
-        <div class="scene">
-          <img loading="lazy" src="sail.jpg" alt="An ivory sail lit by the setting sun">
-          <img loading="lazy" src="garnet.jpg" alt="A burgundy one-shoulder dress with a matching scarf blowing in the evening breeze">
-          <img loading="lazy" src="terrace.jpg" alt="Candlelit coupes on a terrace at dusk">
-        </div>
-      </div>
-      <div class="chapter">
-        <div class="scene">
-          <img loading="lazy" src="moonlight.jpg" alt="A crescent moon above a glittering bay">
-          <img loading="lazy" src="dance.jpg" alt="A woman in a black slip dress laughing on the dance floor">
-          <img loading="lazy" src="pool.jpg" alt="Golden reflections rippling across the pool after dark">
+      <div class="gallery">
+        <div class="stage">
+          <div class="strip">
+            <div class="scene">
+              <img src="riviera.jpg" alt="A white wake curling around the pine-lined bay">
+              <img src="silk.jpg" alt="Ivory silk catching the wind on deck">
+              <img src="clay.jpg" alt="Palm shadows on a clay tennis court by the sea">
+            </div>
+            <div class="scene">
+              <img src="sail.jpg" alt="An ivory sail lit by the setting sun">
+              <img src="garnet.jpg" alt="A burgundy one-shoulder dress with a matching scarf blowing in the evening breeze">
+              <img src="terrace.jpg" alt="Candlelit coupes on a terrace at dusk">
+            </div>
+            <div class="scene">
+              <img src="moonlight.jpg" alt="A crescent moon above a glittering bay">
+              <img src="dance.jpg" alt="A woman in a black slip dress laughing on the dance floor">
+              <img src="pool.jpg" alt="Golden reflections rippling across the pool after dark">
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -213,24 +228,62 @@
     </div>
   </dialog>
   <script>
-    const scenes = Array.from(document.querySelectorAll('.scene'));
+    const gallery = document.querySelector('.gallery');
+    const stage = gallery.querySelector('.stage');
+    const strip = gallery.querySelector('.strip');
+    const scenes = Array.from(strip.children);
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    // Scroll distances in viewport heights. Linger on the dress, then pull back slowly.
+    const zoomIn = .8;
+    const hold = .25;
+    const zoomOut = 2.16;
+    const portraitEnd = zoomIn + hold + zoomOut;
+    const stride = portraitEnd + .8;
+    const travel = (scenes.length - 1) * stride + portraitEnd;
+    gallery.style.setProperty('--travel', travel * 100 + 'svh');
     let pendingFrame;
+    let position;
+    let lastTime;
 
-    function updateFocus() {
+    function ease(value) {
+      const t = Math.max(0, Math.min(1, value));
+      return t * t * (3 - 2 * t);
+    }
+
+    function updateFocus(time) {
       pendingFrame = null;
-      const levels = scenes.map(scene => {
-        const bounds = scene.parentElement.getBoundingClientRect();
-        const travel = bounds.height - scene.offsetHeight;
-        const progress = travel > 0 ? -bounds.top / travel : 0;
-        // Ease in and out over equal distances, holding the portrait at the midpoint.
-        const edge = Math.min(progress, 1 - progress);
-        const t = Math.max(0, Math.min(1, edge / .42));
-        return t * t * (3 - 2 * t);
-      });
+      const bounds = gallery.getBoundingClientRect();
+      const distance = bounds.height - stage.getBoundingClientRect().height;
+      const target = distance > 0 ? Math.min(1, Math.max(0, -bounds.top / distance)) * travel : 0;
+
+      // Smooth wheel steps at any refresh rate, without intercepting native scroll.
+      if (position == null || Math.abs(target - position) > stride) {
+        position = target;
+      } else {
+        const dt = lastTime == null ? 16 : time - lastTime;
+        position += (target - position) * (1 - Math.exp(-dt / 95));
+      }
+      if (Math.abs(target - position) < .0001) {
+        position = target;
+        lastTime = null;
+      } else {
+        lastTime = time;
+        scheduleFocus();
+      }
+
+      let offset = 0;
       scenes.forEach((scene, index) => {
-        scene.style.setProperty('--focus', levels[index]);
+        const local = position - index * stride;
+        const focus = ease(local / zoomIn) * ease((portraitEnd - local) / zoomOut);
+        scene.style.setProperty('--focus', focus);
+        if (index < scenes.length - 1) {
+          // Blend the vertical glide into the last part of the pullback and the next zoom.
+          const start = portraitEnd - .4;
+          const end = stride + .25;
+          offset += ease((local - start) / (end - start));
+        }
       });
+      strip.style.transform = 'translate3d(0, ' + (-100 * offset) + '%, 0)';
     }
 
     function scheduleFocus() {
@@ -238,15 +291,19 @@
     }
 
     function configureMotion() {
+      cancelAnimationFrame(pendingFrame);
+      pendingFrame = position = lastTime = null;
       document.documentElement.classList.toggle('motion', motion.matches);
       if (motion.matches) {
         window.addEventListener('scroll', scheduleFocus, { passive: true });
         window.addEventListener('resize', scheduleFocus);
+        scheduleFocus();
       } else {
         window.removeEventListener('scroll', scheduleFocus);
         window.removeEventListener('resize', scheduleFocus);
+        strip.style.removeProperty('transform');
+        scenes.forEach(scene => scene.style.removeProperty('--focus'));
       }
-      scheduleFocus();
     }
 
     motion.addEventListener('change', configureMotion);
