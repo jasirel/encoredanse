@@ -1,1 +1,55 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Encore Danse</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0906;color:#f5ead6;font-family:Georgia,serif;text-align:center}h1{font-style:italic;font-weight:400;font-size:clamp(3rem,10vw,7rem);margin:0}p{letter-spacing:.35em;text-transform:uppercase;font-family:Arial,sans-serif;font-size:.75rem;opacity:.7}</style></head><body><main><h1>Encore Danse</h1><p>Clothing for the last dance</p></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encore Danse</title>
+  <meta name="description" content="Encore Danse — Clothing for the last dance.">
+  <meta property="og:image" content="https://encoredanse.com/encore-danse.jpg">
+  <style>
+    body {
+      margin: 0;
+      background: #0b0906;
+    }
+
+    main {
+      display: grid;
+      min-height: 100svh;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    h1::before,
+    h1::after {
+      content: "";
+      height: clamp(48vw, 100svh, 66.667vw);
+      background: url("encore-danse.jpg") left 50% / 200% auto no-repeat;
+    }
+
+    h1::after {
+      background-position-x: right;
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      h1 {
+        grid-template-columns: 1fr;
+      }
+
+      h1::before,
+      h1::after {
+        height: clamp(96vw, 50svh, 133.333vw);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 aria-label="Encore Danse"></h1>
+  </main>
+</body>
+</html>
