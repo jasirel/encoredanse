@@ -11,7 +11,31 @@ const missing = recovery.querySelector('#missing-piece');
 const story = document.querySelector('.story');
 const paths = [...story.querySelectorAll('[data-path]')];
 const links = [...document.querySelectorAll('.gender a')];
-const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+const motion = matchMedia('(min-width: 801px) and (prefers-reduced-motion: no-preference)');
+const toggles = [...document.querySelectorAll('.nav-toggle')];
+function closeMenus() {
+  for (const button of toggles) button.setAttribute('aria-expanded','false');
+}
+for (const button of toggles) {
+  button.onclick = () => {
+    const open = button.getAttribute('aria-expanded') === 'true';
+    closeMenus();
+    button.setAttribute('aria-expanded',String(!open));
+  };
+}
+document.addEventListener('keydown',event => {
+  if (event.key !== 'Escape') return;
+  const open = toggles.find(b=>b.getAttribute('aria-expanded')==='true');
+  if (open) { closeMenus(); open.focus({preventScroll:true}); }
+});
+document.addEventListener('click',event => {
+  if (!event.target.closest('.nav-toggle')) closeMenus();
+});
+document.addEventListener('focusin',event => {
+  for (const button of toggles) {
+    if (!button.parentElement.contains(event.target)) button.setAttribute('aria-expanded','false');
+  }
+});
 const frame = story.querySelector('.frame');
 const zoomIn = .8, hold = .25, zoomOut = 2.16;
 const portraitEnd = zoomIn + hold + zoomOut;
@@ -167,6 +191,7 @@ function storyRoute(hash, restore) {
   scenes = current ? [...current.children] : [];
   travel = Math.max(0,scenes.length - 1) * stride + portraitEnd;
   story.style.setProperty('--travel', travel * 100 + 'svh');
+  frame.style.removeProperty('--morning');
   cover.hidden = !!current;
   document.documentElement.classList.toggle('show-cover',!current);
   if (!current) {
@@ -217,6 +242,7 @@ function navigate(url, state = {}, replace = false) {
   route();
 }
 function route() {
+  closeMenus();
   visiblePhotos.disconnect();
   drawer.close();
   endEntrance();
@@ -306,7 +332,11 @@ document.addEventListener('click',event => {
   } else if (link.hash) {
     event.preventDefault();
     navigate('/'+link.hash);
-    if (current) (link.hash.startsWith('#collection-') ? shop : story).querySelector('[aria-current]').focus({preventScroll:true});
+    if (current && event.detail === 0) {
+      const nav = link.hash.startsWith('#collection-') ? shop : story;
+      const toggle = nav.querySelector('.nav-toggle');
+      (toggle.offsetWidth ? toggle : nav.querySelector('[aria-current]')).focus({preventScroll:true});
+    }
   }
 });
 onLanguage(() => {
