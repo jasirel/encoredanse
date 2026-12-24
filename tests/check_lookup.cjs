@@ -20,32 +20,33 @@ const origin='http://127.0.0.1:18368';
     await p.addInitScript(lang=>localStorage.setItem('encore.language',lang),lang);
     await p.goto(origin+'/?produit=robe-les-bains');
     await click('.sizes button:nth-child(2)');await click('.add');await click('.checkout-link');await click('.sample-details');
-    await click('.places summary');
-    const input=l('#places-query');
+    const input=l('#street');
+    await l('#live-search').waitFor();
+    assert(await l('#live-search').isChecked());
     await input.fill('test@example.com');await p.waitForTimeout(500);assert.equal(queries.length,0);
     await input.fill('delayed');await p.waitForRequest(r=>r.method()==='POST');
     await input.fill('Euston');await input.fill('Euston Road');
-    await l('#places-results [role=option]').waitFor();await p.waitForTimeout(1000);
-    assert.equal(await p.locator('#places-results [role=option]').count(),3);
-    assert(!(await l('#places-results').innerText()).includes('Old Street'));
+    await l('#addresses [role=option]').waitFor();await p.waitForTimeout(1000);
+    assert.equal(await p.locator('#addresses [role=option]').count(),3);
+    assert(!(await l('#addresses').innerText()).includes('Old Street'));
     if (process.env.PREVIEW_DIR) {
       await input.evaluate(e=>e.scrollIntoView({block:'center'}));
       await p.screenshot({path:process.env.PREVIEW_DIR+'/lookup'+width+'.jpg',quality:90});
     }
-    if (width<600) await p.locator('#places-results [role=option]').nth(1).tap();
+    if (width<600) await p.locator('#addresses [role=option]').nth(1).tap();
     else {await input.press('ArrowDown');await input.press('ArrowDown');await input.press('Enter');}
     for(const [name,value] of Object.entries({street:'96 Euston Road',city:'London',country:'GB',postcode:'NW1 2DB'}))
       assert.equal(await l('[name='+name+']').inputValue(),value);
     assert(await l('#street').evaluate(e=>e===document.activeElement));
-    await click('.places summary');
     for(const query of ['nothing','unavailable']) {
       await input.fill(query);await p.waitForResponse(r=>r.url()===origin+'/api/address'&&r.request().method()==='POST');
-      await l('#places-status:not(:empty)').waitFor();
-      assert(await l('#places-results').isHidden());
+      await l('#lookup-status:not(:empty)').waitFor();
+      assert(await l('#addresses').isHidden());
     }
-    await click('[type=submit]');
-    assert(await input.evaluate(e=>e.validity.customError));
-    assert(!p.url().includes('confirmation='));
+    assert(await input.evaluate(e=>!e.validity.customError));
+    await click('#live-search');
+    await input.fill('Manual Street');await p.waitForTimeout(600);
+    assert.equal(queries.length,4);
     await l('#street').fill('18 Example Way');await l('[name=city]').fill('London');
     await l('[name=country]').selectOption('GB');await l('[name=postcode]').fill('NW1 6XE');
     await click('[type=submit]');await p.waitForURL(/confirmation=ED-/);

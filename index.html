@@ -263,21 +263,14 @@ body:has(dialog[open]) { overflow:hidden }
       <fieldset><legend data-i18n="address">Adresse de livraison</legend>
         <label data-i18n="firstName">Prénom<input required name="firstName" maxlength="70"></label>
         <label data-i18n="lastName">Nom<input required name="lastName" maxlength="70"></label>
-        <details class="wide places" hidden>
-          <summary data-i18n="findAddress">Rechercher une adresse</summary>
-          <p id="places-note" data-i18n="placesNote">Seule cette recherche est envoyée à Geoapify. Utilisez une adresse publique pour ce test.</p>
-          <label for="places-query" data-i18n="placesLabel">Numéro, rue et ville</label>
-          <input id="places-query" type="search" autocomplete="off" spellcheck="false" maxlength="120" role="combobox" aria-controls="places-results" aria-expanded="false" aria-autocomplete="list" aria-describedby="places-note">
-          <div class="address-list" id="places-results" hidden role="listbox" data-label="findAddress"></div>
-          <div role="status" id="places-status"></div>
-          <small>Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></small>
-        </details>
         <div class="wide address-lookup">
           <label for="street" data-i18n="street">Adresse</label>
+          <label class="search-mode" hidden><input type="checkbox" id="live-search"><span id="search-note" data-i18n="placesNote">Suggestions d’adresse via Geoapify</span></label>
           <input required id="street" name="street" maxlength="150" autocomplete="shipping address-line1" role="combobox" aria-controls="addresses" aria-autocomplete="list" aria-expanded="false" aria-describedby="lookup-hint">
           <div class="address-list" id="addresses" hidden role="listbox" data-label="suggestions"></div>
           <div id="lookup-hint" data-i18n="lookupExample">Adresses fictives uniquement. Essayez « Paris ».</div>
           <div id="lookup-status" role="status"></div>
+          <small class="places" hidden>Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></small>
         </div>
         <label data-i18n="postcode">Code postal<input required name="postcode" autocomplete="shipping postal-code" maxlength="12"></label>
         <label data-i18n="city">Ville<input required name="city" autocomplete="shipping address-level2" maxlength="80"></label>

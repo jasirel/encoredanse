@@ -26,6 +26,7 @@ async function run(browser,[country,city,lang,width],express) {
       issues.push('Unexpected request');
       return route.abort();
     }
+    if (req.url()===base.origin+'/api/address') return route.fulfill({json:{enabled:false}});
     return route.continue();
   });
   await page.addInitScript(lang=>localStorage.setItem('encore.language',lang),lang);

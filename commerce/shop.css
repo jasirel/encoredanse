@@ -214,10 +214,8 @@ footer nav a { padding-block:10px }
 .address-list [aria-selected=true] { box-shadow:inset 3px 0 var(--ink) }
 .address-list span { display:block; font-size:12px; color:#655f57 }
 
-#checkout .places { border-block:var(--hair); min-width:0 }
-.places summary { min-height:44px; font-size:14px }
-.places p,.places small,#places-status { color:#655f57; font:12px/1.5 var(--sans); margin:0 0 10px }
-.places small { display:block; margin-top:10px }
+#checkout .search-mode:not([hidden]) { display:flex; align-items:center; gap:8px; margin:0 0 6px; min-height:32px; color:#655f57; cursor:pointer }
+#checkout .search-mode[hidden] { display:none }
+#checkout .search-mode input[type=checkbox] { width:16px; height:16px; margin:0; accent-color:var(--ink); flex:none }
+.places:not([hidden]) { display:block; font:12px/1.5 var(--sans); color:#655f57; margin-top:6px }
 .places a { font:inherit; letter-spacing:0; text-transform:none; text-decoration:underline; text-shadow:none }
-#places-query { margin-top:5px }
-#places-status:not(:empty) { margin-top:6px }

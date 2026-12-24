@@ -18,6 +18,7 @@ const list = find('#addresses');
 const status = find('#lookup-status');
 let active = -1;
 function closeSuggestions() {
+  lookup.cancel();
   active = -1;
   list.hidden = true;
   list.replaceChildren();
@@ -29,9 +30,11 @@ function suggest() {
   closeSuggestions();
   const query = street.value.trim();
   if (query.length < 2) return;
-  const rows = demoMatches(query,destinations);
+  if (!lookup.schedule(query)) renderSuggestions(demoMatches(query,destinations),false);
+}
+function renderSuggestions(rows,live) {
   if (!rows.length) {
-    status.textContent = t('noAddress');
+    status.textContent = t(live ? 'placesEmpty' : 'noAddress');
     return;
   }
   for (const [i,row] of rows.entries()) {
@@ -45,12 +48,16 @@ function suggest() {
     option.append(location);
     // Keep focus on the combobox through a tap. A scrolling gesture must not commit a row.
     option.onpointerdown = event => event.preventDefault();
-    option.onclick = () => fillFields(row);
+    option.onclick = () => {
+      fillFields(row);
+      street.focus();
+      if (live) status.textContent = t('checkAddress');
+    };
     list.append(option);
   }
   list.hidden = false;
   street.setAttribute('aria-expanded','true');
-  status.textContent = t('suggestions')+' · '+rows.length;
+  status.textContent = t(live ? 'findAddress' : 'suggestions')+' · '+rows.length;
 }
 // Do not carry the previous suggested destination into a new street search.
 // A manually edited destination belongs to the shopper and stays intact.
@@ -67,12 +74,13 @@ street.addEventListener('input',event=>{
   if (street.matches(':autofill')) {
     suggestedStreet = '';
     closeSuggestions();
-  } else if (!event.isComposing) suggest();
+  } else if (event.isComposing) closeSuggestions();
+  else suggest();
 });
 street.addEventListener('blur',closeSuggestions);
 street.addEventListener('keydown',event => {
   if (event.isComposing) return;
-  if (event.key === 'Escape' && !list.hidden) {
+  if (event.key === 'Escape') {
     event.preventDefault();
     closeSuggestions();
   } else if (event.key === 'Enter' && !list.hidden) {
@@ -111,7 +119,7 @@ form.elements.street.addEventListener('paste',event => {
   event.preventDefault();
   fillFields(address);
 });
-const lookup = setupLookup(form,fillFields);
+const lookup = setupLookup(form,closeSuggestions,renderSuggestions);
 const postcode = form.elements.postcode;
 function checkPostcode() {
   const country = form.elements.country.value;
@@ -209,7 +217,7 @@ onLanguage(() => {
 export function showCheckout(receiptId,navigate) {
   localiseOptions();
   display(receiptId);
-  if (receiptId === null) lookup();
+  if (receiptId === null) lookup.start();
   find('[role=alert]').textContent = '';
   edit.onclick = () => document.querySelector('#bag').showModal();
   form.onsubmit = async event => {
