@@ -48,11 +48,26 @@ const requests = [];
 globalThis.fetch = (...args) => { requests.push(args); throw Error('Unexpected request'); };
 const saved = new Map();
 globalThis.sessionStorage = {getItem:key=>saved.get(key),setItem:(key,value)=>saved.set(key,value)};
-const {checkout,destinations} = await import('../commerce/checkout.js');
+const {checkout,destinations,shipping,deliveryWindow} = await import('../commerce/checkout.js');
+const friday = new Date(2026,0,30,17);
+assert.deepEqual(deliveryWindow(shipping[0],friday).map(d=>d.getDate()),[4,6]);
+assert.deepEqual(deliveryWindow(shipping[1],friday).map(d=>d.getDate()),[2,3]);
+assert.equal(friday.getDate(),30);
+const winter = new Date(2026,11,24);
+assert.deepEqual(deliveryWindow(shipping[1],winter).map(d=>d.getDate()),[28,29]);
+assert.deepEqual(deliveryWindow(shipping[0],winter).map(d=>d.getDate()),[30,4]);
 const {feed:active} = await import('../commerce/catalogue.js');
 for (const [query,country] of Object.entries({mad:'ES',nw16:'GB','ultima d':'PT',derniere:'FR',tanz:'DE',brux:'BE',roma:'IT',amster:'NL'})) {
-  assert.deepEqual(demoMatches(query,destinations).map(row=>row.country),[country]);
+  const rows = demoMatches(query,destinations);
+  assert(rows.length >= 2 && rows.every(row=>row.country===country),query);
+  assert.equal(new Set(rows.map(row=>row.street)).size,rows.length);
+  assert.equal(demoMatches(rows[0].postcode,destinations).length,3);
+  assert.equal(demoMatches(rows[0].city,destinations).length,3);
+  for (const row of rows) assert.deepEqual(parseAddress([row.street,row.postcode,row.city,country].join(', '),destinations),row);
 }
+assert.equal(demoMatches('Lisbon',destinations).length,3);
+assert.equal(demoMatches('madrid baile 23',destinations)[0].street,'23 Calle del Último Baile');
+assert.equal(demoMatches('nw16xe',destinations).length,3);
 assert.deepEqual(demoMatches('Paris',['GB']),[]);
 assert.deepEqual(demoMatches('test@example.com',destinations),[]);
 assert.deepEqual(demoMatches('not a match',destinations),[]);
@@ -60,6 +75,8 @@ const address = parseAddress('18 Example Way, London nw16xe, UK',destinations);
 assert.deepEqual(address,{street:'18 Example Way',postcode:'NW1 6XE',city:'London',country:'GB'});
 const args = {lines:[{variant:feed.products[0].variants[0],quantity:1}],contact:{email:'test@example.com'},
   address:{...address,firstName:'Test',lastName:'Example'},method:'express'};
+await assert.rejects(checkout.submit({...args,address:{...args.address,postcode:'bad'}}),/invalidPostcode/);
+assert.equal(saved.size,0);
 const receipt = await checkout.submit(args);
 assert.equal(receipt.total,263);
 assert.equal(receipt.mode,'test');

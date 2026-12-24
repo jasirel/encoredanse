@@ -60,8 +60,11 @@
 .checkout-head .signature { grid-column:2 }
 .test-label { justify-self:end; font-size:11px; letter-spacing:.13em; text-transform:uppercase }
 .checkout-body { display:grid; grid-template-columns:1.16fr 1fr; column-gap:7vw; max-width:1260px; padding:4vw 5vw 0; margin:auto; align-items:start }
-.sample-details { color:inherit; text-shadow:none; margin:0 0 18px; min-height:44px }
-#checkout .notice { margin-bottom:4px }
+.demo-intro { margin:18px 0 26px; padding:16px; background:var(--paper) }
+#checkout .notice { margin:0 0 12px }
+.demo-intro .notice .text-link { font:inherit; text-transform:none; letter-spacing:normal; outline-offset:2px }
+.sample-details { color:inherit; text-shadow:none; font:500 14px/1.35 var(--sans); text-transform:none; letter-spacing:normal; padding:10px 16px; min-height:44px; border:1px solid currentColor }
+.sample-details:hover { background:white }
 .payment-step { grid-column:1 }
 #checkout[hidden] ~ .payment-step { display:none }
 #checkout:not([hidden]) ~ .summary { grid-column:2; grid-row:1/3 }
@@ -75,7 +78,8 @@
 #checkout input:not([type=radio]),#checkout select { width:100%; min-width:0; font:16px var(--sans); background:#fff; color:inherit; border:var(--hair); padding:10px; height:44px; border-radius:0 }
 #checkout .shipping { display:block }
 #checkout .shipping label { display:flex; align-items:center; gap:12px; border-top:var(--hair); padding:14px 0; cursor:pointer }
-.shipping input { accent-color:var(--ink); margin:0 }
+.shipping input { accent-color:var(--ink); margin:0; flex:none }
+.shipping small { display:block; margin-top:3px; color:#655f57; font-size:12px; line-height:1.45 }
 .shipping strong { margin-left:auto; white-space:nowrap; font-weight:400 }
 .test-payment p { margin:0; color:#655f57 }
 .payment-step [role=alert] { color:#842713 }
@@ -86,9 +90,11 @@
 .summary-line span { font-size:12px; color:#625e59 }
 .summary-line strong,.summary .row span:last-child { font:14px 'Courier New',monospace; white-space:nowrap }
 .summary .row { margin-top:14px }
-.summary .grand-total { font-size:18px; border-top:var(--hair); padding-top:18px }
-.summary .grand-total .total { font-size:18px }
+.summary .grand-total { font-size:20px; border-top:var(--hair); padding-top:18px }
+.summary .grand-total span.total:last-child { font-size:20px }
 .confirmation { align-self:center }
+.confirmation .notice small { display:block; margin-top:6px; font-size:12px }
+.confirmation h1 { margin:0 }
 .confirmation .primary { max-width:300px }
 .reference { font:15px 'Courier New',monospace; margin-top:24px }
 @media(max-width:800px) {
@@ -97,9 +103,15 @@
   .checkout-body { display:flex; flex-direction:column; align-items:stretch; gap:22px; padding-top:32px }
   .checkout-body > * { width:100% }
   #checkout fieldset,.notice { margin:0; width:100% }
-  #checkout .notice,#checkout fieldset + fieldset { margin-top:22px }
+  .checkout-body h1 { font-size:clamp(29px,8.5vw,34px); line-height:1.12; letter-spacing:-.04em; text-wrap:balance }
+  .sample-details { width:100% }
+  #checkout fieldset + fieldset { margin-top:22px }
   .summary { position:static }
-  .confirmation .primary { margin-top:20px }
+  .confirmation:not([hidden]) { display:contents }
+  .confirmation h1 { font-size:44px }
+  .confirmation .reference { margin:-8px 0 0; overflow-wrap:anywhere }
+  .confirmation .reference:empty { display:none }
+  .confirmation .primary { order:1; max-width:none }
 }
 
 #service,footer { background:var(--paper); color:var(--ink); color-scheme:light; font-family:var(--sans) }
@@ -194,9 +206,18 @@ footer nav a { padding-block:10px }
 .address-lookup { min-width:0 }
 .address-lookup > label { display:block; margin-bottom:5px }
 #lookup-hint,#lookup-status { color:#655f57; font:12px/1.45 var(--sans); margin-top:5px }
-#lookup-status:empty { display:none }
+#lookup-status:empty,#street[aria-expanded=true] ~ #lookup-hint { display:none }
 .address-list { background:white; border:var(--hair); border-top:none; max-height:min(32dvh,245px); overflow:auto; overscroll-behavior:contain }
 .address-list [role=option] { cursor:pointer; padding:10px 12px; font-size:14px; overflow-wrap:anywhere }
 .address-list [role=option] + [role=option] { border-top:var(--hair) }
 .address-list [role=option]:hover,.address-list [aria-selected=true] { background:#f3f1ec }
+.address-list [aria-selected=true] { box-shadow:inset 3px 0 var(--ink) }
 .address-list span { display:block; font-size:12px; color:#655f57 }
+
+#checkout .places { border-block:var(--hair); min-width:0 }
+.places summary { min-height:44px; font-size:14px }
+.places p,.places small,#places-status { color:#655f57; font:12px/1.5 var(--sans); margin:0 0 10px }
+.places small { display:block; margin-top:10px }
+.places a { font:inherit; letter-spacing:0; text-transform:none; text-decoration:underline; text-shadow:none }
+#places-query { margin-top:5px }
+#places-status:not(:empty) { margin-top:6px }

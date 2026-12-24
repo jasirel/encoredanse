@@ -1,8 +1,9 @@
 import {t,onLanguage,regionName} from './language.js';
 import {variants,money,thumbnail} from './catalogue.js';
+import {setupLookup} from './address-lookup.js';
 import {bag} from './bag.js';
-import {checkout,quote,shipping,destinations} from './checkout.js';
-import {parseAddress,demoMatches,sampleAddress} from './address.js';
+import {checkout,quote,shipping,destinations,deliveryWindow} from './checkout.js';
+import {parseAddress,demoMatches,sampleAddress,validPostcode} from './address.js';
 
 export const transaction = document.querySelector('#transaction');
 const find = selector => transaction.querySelector(selector);
@@ -42,7 +43,8 @@ function suggest() {
     const location = document.createElement('span');
     location.textContent = [row.postcode,row.city,regionName(row.country)].join(' · ');
     option.append(location);
-    option.onmousedown = event => event.preventDefault();
+    // Keep focus on the combobox through a tap. A scrolling gesture must not commit a row.
+    option.onpointerdown = event => event.preventDefault();
     option.onclick = () => fillFields(row);
     list.append(option);
   }
@@ -50,16 +52,33 @@ function suggest() {
   street.setAttribute('aria-expanded','true');
   status.textContent = t('suggestions')+' · '+rows.length;
 }
-street.addEventListener('input',suggest);
+// Do not carry the previous suggested destination into a new street search.
+// A manually edited destination belongs to the shopper and stays intact.
+let suggestedStreet = '';
+const destinationFields = [form.elements.postcode,form.elements.city,form.elements.country];
+for (const field of destinationFields) field.addEventListener('input',()=>{ suggestedStreet = ''; });
+form.addEventListener('reset',()=>{ suggestedStreet = ''; });
+street.addEventListener('input',event=>{
+  if (suggestedStreet && !street.value.startsWith(suggestedStreet) && !street.matches(':autofill')) {
+    for (const field of destinationFields) field.value = '';
+    checkPostcode();
+    suggestedStreet = '';
+  }
+  if (street.matches(':autofill')) {
+    suggestedStreet = '';
+    closeSuggestions();
+  } else if (!event.isComposing) suggest();
+});
 street.addEventListener('blur',closeSuggestions);
 street.addEventListener('keydown',event => {
   if (event.isComposing) return;
   if (event.key === 'Escape' && !list.hidden) {
     event.preventDefault();
     closeSuggestions();
-  } else if (event.key === 'Enter' && active >= 0) {
+  } else if (event.key === 'Enter' && !list.hidden) {
     event.preventDefault();
-    list.children[active].click();
+    if (active >= 0) list.children[active].click();
+    else closeSuggestions();
   } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     if (list.hidden) suggest();
     if (list.hidden) return;
@@ -77,7 +96,9 @@ onLanguage(closeSuggestions);
 
 function fillFields(values) {
   closeSuggestions();
+  suggestedStreet = values.street;
   for (const [field,value] of Object.entries(values)) form.elements[field].value = value;
+  checkPostcode();
 }
 find('.sample-details').onclick = () => {
   fillFields({email:'camille@example.com',firstName:'Camille',lastName:'Exemple',
@@ -90,6 +111,19 @@ form.elements.street.addEventListener('paste',event => {
   event.preventDefault();
   fillFields(address);
 });
+const lookup = setupLookup(form,fillFields);
+const postcode = form.elements.postcode;
+function checkPostcode() {
+  const country = form.elements.country.value;
+  const examples = {FR:'75001',PT:'1200-001',ES:'28010',DE:'10115',BE:'1000',IT:'00184',NL:'1012 AB',GB:'NW1 6XE'};
+  const invalid = country && postcode.value && !validPostcode(postcode.value,country);
+  postcode.setCustomValidity(invalid ? t('invalidPostcode')+' '+examples[country] : '');
+}
+postcode.addEventListener('input',checkPostcode);
+form.elements.country.addEventListener('change',checkPostcode);
+form.addEventListener('reset',()=>postcode.setCustomValidity(''));
+onLanguage(checkPostcode);
+
 for (const option of shipping) {
   const label = document.createElement('label');
   label.innerHTML = '<input type="radio" name="delivery" required><span></span><strong></strong>';
@@ -106,6 +140,10 @@ function localiseOptions() {
   for (const option of shipping) {
     const label = [...form.elements.delivery].find(input => input.value === option.id).parentElement;
     label.children[1].textContent = t(option.id) + ' · ' + t(option.id+'Delay');
+    const dates = new Intl.DateTimeFormat(document.documentElement.lang,{day:'numeric',month:'short'});
+    const windowLabel = document.createElement('small');
+    windowLabel.textContent = t('estimatedArrival')+' '+dates.formatRange(...deliveryWindow(option));
+    label.children[1].append(windowLabel);
     label.lastChild.textContent = money(option.cost);
   }
 }
@@ -140,7 +178,9 @@ function showResult(receipt,title) {
   edit.hidden = form.hidden = true;
   confirmation.hidden = false;
   summary.hidden = !receipt;
-  confirmation.querySelector('h1').textContent = title;
+  const heading = confirmation.querySelector('h1');
+  heading.lang = receipt ? 'fr' : document.documentElement.lang;
+  heading.textContent = title;
   find('.reference').textContent = receipt ? t('reference')+' ' + receipt.id : '';
   confirmation.querySelector('.notice').hidden = !receipt;
   if (receipt) showSummary(receipt);
@@ -167,7 +207,9 @@ onLanguage(() => {
   }
 });
 export function showCheckout(receiptId,navigate) {
+  localiseOptions();
   display(receiptId);
+  if (receiptId === null) lookup();
   find('[role=alert]').textContent = '';
   edit.onclick = () => document.querySelector('#bag').showModal();
   form.onsubmit = async event => {

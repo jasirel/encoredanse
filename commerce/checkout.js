@@ -1,11 +1,26 @@
 // Local test adapter. A future merchant service can quote and submit the same variant IDs.
+import {validPostcode} from './address.js';
 import {variants,feed} from './catalogue.js';
 
 export const shipping = [
-  {id:'standard', cost:8},
-  {id:'express', cost:18}
+  {id:'standard', cost:8, days:[3,5]},
+  {id:'express', cost:18, days:[1,2]}
 ];
 export const destinations = ['FR','PT','ES','DE','BE','IT','NL','GB'];
+// Illustrative weekday windows with a fixed demo winter closure.
+const closedDays = new Set(['12-25','12-26','1-1']);
+export function deliveryWindow(option,now = new Date()) {
+  return option.days.map(days => {
+    const date = new Date(now);
+    date.setHours(12,0,0,0);
+    while (days > 0) {
+      date.setDate(date.getDate()+1);
+      const closed = closedDays.has((date.getMonth()+1)+'-'+date.getDate());
+      if (!closed && date.getDay() !== 0 && date.getDay() !== 6) days--;
+    }
+    return date;
+  });
+}
 export function quote(lines, method) {
   const delivery = shipping.find(option => option.id === method);
   if (!delivery || !lines.length) throw new Error('checkBag');
@@ -23,6 +38,7 @@ export const checkout = {
     if (feed.mode !== 'test') throw new Error('testOnly');
     if (![contact.email,address.firstName,address.lastName,address.street,address.postcode,address.city].every(s => s?.trim()) ||
         !destinations.includes(address.country)) throw new Error('detailsRequired');
+    if (!validPostcode(address.postcode,address.country)) throw new Error('invalidPostcode');
     const order = quote(lines,method);
     const id = 'ED-' + crypto.randomUUID().slice(0,8).toUpperCase();
     const receipt = {id,mode:'test',...order};

@@ -1,8 +1,18 @@
 name = "encoredanse"
+main = "server/worker.mjs"
 compatibility_date = "2026-12-23"
+
+[vars]
+ADDRESS_SEARCH = "enabled"
 
 [build]
 command = "python3 release.py && python3 release.py --check"
 
 [assets]
 directory = "./dist"
+run_worker_first = ["/api/address"]
+
+[[ratelimits]]
+name = "ADDRESS_LIMIT"
+namespace_id = "483716"
+simple = { limit = 20, period = 60 }

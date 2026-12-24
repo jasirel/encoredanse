@@ -1,3 +1,6 @@
 /dist/
 /.release-*/
 __pycache__/
+/.dev.vars*
+/.env*
+/.wrangler/

@@ -69,8 +69,63 @@ When connecting Meteore, replace these adapters. Revalidate variant IDs, stock, 
 
 Sold-out sizes offer an on-site alert. `commerce/restock.js` saves variant IDs under `encore.restock.v1` in the current browser. On a subsequent page load with replenished catalogue stock, a notice links to the product with the watched size selected. Opening or dismissing it clears that alert. The demo has no background email or push delivery.
 
-The demo accepts manually entered fictional details or fills an editable example. Shipping fields support browser autofill. Typing two characters in the street field searches fictional examples by street, town or postcode across the eight destinations. Select by touch or with the arrow keys and Enter. There is no live address directory. Pasting a complete address such as “18 Example Way, London NW1 6XE, UK” is parsed in the browser. The release includes the local parser in `commerce/address.js`. The dormant Photon adapter and its search UI stay outside the package. A content security policy restricts connections to the current origin and blocks native form submission. No customer data is sent or saved in the receipt. Delivery covers the eight configured demo destinations including the United Kingdom, with illustrative euro rates.
+The demo accepts manually entered fictional details or fills an editable example. Shipping fields support browser autofill. Typing two characters in the street field searches 24 fictional examples by street, town or postcode. Each of the eight destinations has three examples. Try Madrid, 28010 or Último Baile. Postcode checks cover format only. Delivery estimates count weekdays excluding 25–26 December and 1 January. These are demo dates without carrier cutoffs or regional holiday calendars. Select by touch or with the arrow keys and Enter. A separate search field appears only when the server enables Geoapify. Pasting a complete address such as “18 Example Way, London NW1 6XE, UK” is parsed in the browser. The release includes the local parser in `commerce/address.js`. The dormant Photon adapter and its search UI stay outside the package. A content security policy restricts connections to the current origin and blocks native form submission. Manual entries, contact fields and order data stay local and guest details are excluded from receipts. Only the optional search query and language are sent to the address endpoint. Delivery covers the eight configured demo destinations including the United Kingdom, with illustrative euro rates.
 
 ## Manual smoke test
 
 Open a story, select its centre portrait, check the guide, change product and use Back. Refresh a direct link. Change size and quantity in the bag, refresh, remove the last item and add again. Try both delivery rates, submit a test order and reload the receipt. Confirm the bag is empty. Repeat on a narrow phone and desktop. The document and static host headers request no indexing. This is not access control.
+
+
+## End-to-end checkout checks
+
+With Chrome and Playwright installed, run the local release preview above, then
+run `node tests/check_checkout.cjs http://127.0.0.1:8193`. The test uses disposable
+browser contexts, fictional addresses and loopback GETs only. It exercises both
+rates in all eight destinations, checks manual correction, reopens the bag,
+reloads the confirmation and verifies that guest details stay out of storage.
+
+## Google Places trial (offline)
+
+Run `node tests/check_places.mjs` to exercise the server-side adapter with simulated
+responses. It is intentionally outside the public file set. No checkout route calls
+it and no credential is bundled. The eight-search request guard per instance
+is not an account spending limit.
+
+Before a live trial, confirm the approved billing-enabled project, restrict a
+server-side key to Places API (New), and set enforceable aggregate request limits
+for autocomplete and details. Use a short-lived session per search, debounce input,
+discard stale responses and retain manual entry. Do not log addresses or secrets.
+Review Google Maps attribution and privacy terms before displaying predictions.
+
+## Geoapify trial
+
+Run `node tests/check_geoapify.mjs` for offline checks. The optional private
+`--live` mode reads GEOAPIFY_API_KEY from the server environment and requests
+one fixed public landmark per country from Geoapify’s EU endpoint. Keep the
+key out of the repository, browser and logs. The script prints counts only.
+An incomplete landmark result needs manual review and does not establish
+delivery coverage. The checkout still uses local examples. No production
+lookup or change to the Google adapter is part of this test.
+
+## Optional checkout address search
+
+The Cloudflare Worker in `server/worker.mjs` serves only `/api/address`.
+GET returns feature availability. A same-origin JSON POST accepts only query
+and language. Search is opt-in and separate from browser autofill, sample
+addresses, manual entry and payment. Geoapify receives search text via its EU
+endpoint. Avoid private information in the search box. Results are suggestions,
+not proof of delivery. The browser does not persist lookup responses.
+
+Search stays off until the Worker secret `GEOAPIFY_API_KEY` is configured.
+The release sets `ADDRESS_SEARCH=enabled` in wrangler.toml.
+The ADDRESS_LIMIT binding permits 20 requests per minute per IP
+at each Cloudflare location. It is not a global daily quota. Monitor usage
+during testing and remove the enable flag to fall back to local examples.
+Do not log request bodies, upstream URLs or secrets. No secrets belong in Git.
+
+Run `python3 release.py`, then `node tests/check_worker.mjs`. For a fully local
+browser run, start `node tests/preview_checkout.mjs`. In another terminal run
+`node tests/check_lookup.cjs` and `node tests/check_checkout.cjs http://127.0.0.1:18368`.
+The loopback server uses the same handler with a synthetic provider and limiter.
+It never uses live credentials. Verify the Cloudflare bindings and real provider
+responses separately before exposing search to visitors.

@@ -253,14 +253,25 @@ body:has(dialog[open]) { overflow:hidden }
   <div class="checkout-body">
     <form id="checkout" autocomplete="off" method="dialog">
       <h1 data-i18n="order">Finaliser ma commande</h1>
-      <p class="notice"><span data-i18n="notice">Simulation uniquement. Utilisez des coordonnées fictives. Aucun débit ni envoi.</span> <a class="text-link" href="/?page=confidentialite" target="_blank" rel="noopener" data-i18n="confidentialite">Confidentialité</a></p>
-      <button type="button" class="text-link sample-details" data-i18n="fictionalDetails">Utiliser des coordonnées fictives</button>
+      <div class="demo-intro">
+        <p class="notice"><span data-i18n="notice">Simulation uniquement. Utilisez des coordonnées fictives. Aucun débit ni envoi.</span> <a class="text-link" href="/?page=confidentialite" target="_blank" rel="noopener" data-i18n="confidentialite">Confidentialité</a></p>
+        <button type="button" class="sample-details" data-i18n="fictionalDetails">Utiliser des coordonnées fictives</button>
+      </div>
       <fieldset><legend data-i18n="contact">Contact</legend>
         <label class="wide" data-i18n="email">Adresse e-mail<input required type="email" name="email" maxlength="160" placeholder="camille@example.com"></label>
       </fieldset>
       <fieldset><legend data-i18n="address">Adresse de livraison</legend>
         <label data-i18n="firstName">Prénom<input required name="firstName" maxlength="70"></label>
         <label data-i18n="lastName">Nom<input required name="lastName" maxlength="70"></label>
+        <details class="wide places" hidden>
+          <summary data-i18n="findAddress">Rechercher une adresse</summary>
+          <p id="places-note" data-i18n="placesNote">Seule cette recherche est envoyée à Geoapify. Utilisez une adresse publique pour ce test.</p>
+          <label for="places-query" data-i18n="placesLabel">Numéro, rue et ville</label>
+          <input id="places-query" type="search" autocomplete="off" spellcheck="false" maxlength="120" role="combobox" aria-controls="places-results" aria-expanded="false" aria-autocomplete="list" aria-describedby="places-note">
+          <div class="address-list" id="places-results" hidden role="listbox" data-label="findAddress"></div>
+          <div role="status" id="places-status"></div>
+          <small>Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></small>
+        </details>
         <div class="wide address-lookup">
           <label for="street" data-i18n="street">Adresse</label>
           <input required id="street" name="street" maxlength="150" autocomplete="shipping address-line1" role="combobox" aria-controls="addresses" aria-autocomplete="list" aria-expanded="false" aria-describedby="lookup-hint">
@@ -275,9 +286,9 @@ body:has(dialog[open]) { overflow:hidden }
       <fieldset class="shipping"><legend data-i18n="shipping">Livraison</legend></fieldset>
     </form>
     <div class="confirmation" hidden>
-      <h1>Merci pour votre visite.</h1>
+      <h1 lang="fr">Voilà!</h1>
       <p class="reference"></p>
-      <p class="notice" data-i18n="receipt">Paiement simulé. Aucun montant n’a été débité. Aucune commande réelle n’a été créée et aucun colis ne sera envoyé.</p>
+      <p class="notice"><span data-i18n="receipt">Pour une commande réelle, vous recevriez un e-mail de confirmation.</span><small data-i18n="receiptDemo">Simulation sans débit ni envoi.</small></p>
       <a class="primary" href="/#accueil" data-i18n="returnHome">Retour à la maison</a>
     </div>
     <aside class="summary">

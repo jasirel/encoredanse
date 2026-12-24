@@ -14,7 +14,7 @@ PUBLIC = {
     'index.html', '_headers', 'catalogue.json', 'a-table/signature.png',
     'commerce/collection.css', 'commerce/shop.css',
     *(f'commerce/{name}.js' for name in (
-        'address bag bag-view catalogue checkout checkout-view collection '
+        'address address-lookup bag bag-view catalogue checkout checkout-view collection '
         'feed language pages restock restock-view store').split()),
     *(f'commerce/locales/{lang}.json' for lang in 'fr en de es pt'.split()),
     *(f'{name}.jpg' for name in (

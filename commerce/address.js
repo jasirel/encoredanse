@@ -3,6 +3,9 @@ const postalPatterns = {
   PT:/^\d{4}-\d{3}$/, NL:/^\d{4}\s?[A-Z]{2}$/i, BE:/^\d{4}$/,
   GB:/^(?:[A-Z]{1,2}\d[\dA-Z]?|GIR)\s?\d[A-Z]{2}$/i
 };
+export function validPostcode(value,country) {
+  return (postalPatterns[country] || /^\d{5}$/).test(value.trim());
+}
 const normalise = text => text.normalize('NFD').replace(/\p{M}/gu,'').trim().toLowerCase();
 const names = new Map();
 export function parseAddress(text,countries) {
@@ -46,23 +49,28 @@ export function parseAddress(text,countries) {
   return {street,postcode,city,country};
 }
 
-// Fictional examples only. Never send partial input to a geocoder.
-export const sampleAddress = {street:'17 rue de la Dernière Danse',postcode:'75001',city:'Paris',country:'FR'};
+// Fictional examples only. Repeated streets allow a shopper to distinguish house numbers.
 const examples = [
-  sampleAddress,
-  {street:'8 Rua da Última Dança',postcode:'1200-001',city:'Lisboa',country:'PT'},
-  {street:'21 Calle del Último Baile',postcode:'28010',city:'Madrid',country:'ES'},
-  {street:'4 Tanznachtstraße',postcode:'10115',city:'Berlin',country:'DE'},
-  {street:'9 rue du Dernier Bal',postcode:'1000',city:'Bruxelles',country:'BE'},
-  {street:'Via dell’Ultimo Ballo 7',postcode:'00184',city:'Roma',country:'IT'},
-  {street:'Laatstedansstraat 12',postcode:'1012 AB',city:'Amsterdam',country:'NL'},
-  {street:'18 Example Way',postcode:'NW1 6XE',city:'London',country:'GB'}
-];
-const searchKey = value => normalise(value).replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
+  ['FR','Paris','75001','17 rue de la Dernière Danse','19 rue de la Dernière Danse','24 passage du Minuit'],
+  ['PT','Lisboa','1200-001','8 Rua da Última Dança','12 Rua da Última Dança','3 Travessa da Lua Dourada'],
+  ['ES','Madrid','28010','21 Calle del Último Baile','23 Calle del Último Baile','8 Pasaje de la Noche Azul'],
+  ['DE','Berlin','10115','4 Tanznachtstraße','6 Tanznachtstraße','12 Abendlichtweg'],
+  ['BE','Bruxelles','1000','9 rue du Dernier Bal','11 rue du Dernier Bal','5 impasse du Soir'],
+  ['IT','Roma','00184','Via dell’Ultimo Ballo 7','Via dell’Ultimo Ballo 9','Vicolo della Luna Blu 3'],
+  ['NL','Amsterdam','1012 AB','Laatstedansstraat 12','Laatstedansstraat 14','Avondlichtkade 9'],
+  ['GB','London','NW1 6XE','18 Example Way','20 Example Way','7 Last Dance Mews']
+].flatMap(([country,city,postcode,...streets]) => streets.map(street=>({street,postcode,city,country})));
+export const sampleAddress = examples[0];
+const aliases = {PT:'Lisbon Lisbonne Lisabon Lissabon Lisboa',BE:'Brussels Brussel Bruxelles Brüssel Bruselas Bruxelas',
+  IT:'Rome Rom Roma', GB:'Londres London Londra',DE:'Berlin Berlim',NL:'Amsterdam Amesterdão'};
+const words = text => normalise(text).replace(/ß/g,'ss').split(/[^a-z0-9]+/).filter(Boolean);
 export function demoMatches(query,countries) {
-  const key = searchKey(query);
-  if (!key || query.includes('@')) return [];
-  return examples.filter(row => countries.includes(row.country) &&
-    [row.street,row.city,row.postcode].some(value =>
-      value.split(/\s+/).some((_,i,words) => searchKey(words.slice(i).join(' ')).startsWith(key))));
+  const tokens = words(query);
+  if (tokens.join('').length < 2 || query.includes('@')) return [];
+  return examples.filter(row => {
+    if (!countries.includes(row.country)) return false;
+    const keys = words([row.street,row.city,aliases[row.country] || '',row.postcode].join(' '));
+    keys.push(words(row.postcode).join(''));
+    return tokens.every(token=>keys.some(key=>key.startsWith(token)));
+  }).slice(0,5);
 }

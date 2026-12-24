@@ -26,9 +26,16 @@ class PackageTests(unittest.TestCase):
         release(self.root)
         release(self.root, check=True)
         for name in ['private.txt', 'commerce/address-search.js', 'commerce/address-view.js',
-                     'wrangler.toml', 'a-table/index.html', 'AGENTS.md', 'tests', 'README.md']:
+                     'server', '.dev.vars', 'wrangler.toml', 'a-table/index.html', 'AGENTS.md', 'tests', 'README.md']:
             self.assertFalse((self.dist / name).exists(), name)
         config = (ROOT / 'wrangler.toml').read_text()
+        self.assertIn('main = "server/worker.mjs"', config)
+        self.assertIn('run_worker_first = ["/api/address"]', config)
+        for file in PUBLIC:
+            if file.endswith(('.html','.js','.json')):
+                content = (self.dist / file).read_bytes()
+                self.assertNotIn(b'GEOAPIFY_API_KEY', content)
+                self.assertNotIn(b'api-eu.geoapify.com', content)
         self.assertIn('directory = "./dist"', config)
         self.assertIn('command = "python3 release.py && python3 release.py --check"', config)
 
