@@ -1,2 +1,34 @@
-# encoredanse
-Encore Danse
+# Encore Danse
+
+A multilingual static test merchant for Meteore. No build or payment credentials are required.
+Serve this directory over HTTP on loopback with `python3 -m http.server 8193 --bind 127.0.0.1`.
+Open [the storefront](http://127.0.0.1:8193/). Use fictional details only.
+
+## Catalogue and routing
+
+[The JSON feed](http://127.0.0.1:8193/catalogue.json) is also the storefront's source of truth.
+Run `python3 tests/check_catalogue.py` to validate identity, stock, images and editorial coverage.
+
+- Schema 1.0 uses merchant ID `encore-danse`, mode `test`, French copy and numeric EUR major units.
+- Upsert products by `id`, variants by `variants[].id`. Each sellable size has a unique SKU, colour and integer inventory. Prices and currency are inherited from the product. Zero stock disables that size.
+- Preserve IDs, SKUs and slugs when changing content. The absolute canonical and image URLs use encoredanse.com. In local tests substitute the preview origin. The public domain does not serve these changes until publication.
+- Product URLs use `/?produit=robe-les-bains` so static hosts can handle reloads without rewrites. The editorial routes are `/#femme` and `/#homme`. Prefix either category with `collection-` to skip to the shop. Each product's `scenes` array maps to zero-based chapter positions in its own story. The first is the default.
+- Photography is reused from the campaign. Small JPEG copies in `commerce/thumbs` use the product ID and the role (model or product). For new pieces export at 192 and 268 pixels wide respectively. The originals remain untouched.
+
+## Languages
+
+French is the default. The native language menu also offers English (UK), German, Spanish (Spain) and Portuguese (Portugal). The choice is stored as `encore.language` in the browser. Prices remain in EUR. The language changes in place, keeping the URL, selected variant, bag and checkout form intact.
+
+Femme, Homme, La Collection, La maison and the chapter titles stay in French in every language. Define these names only in the French dictionary. Other dictionaries inherit them and translate the surrounding actions and shopping instructions.
+
+Full product names come exclusively from `catalogue.json` and stay in French. Translations in `commerce/locales` use the same product IDs. When adding a product, translate only its colour, description, materials, fit and care in each non-French dictionary. Check all five languages with `python3 tests/check_languages.py`.
+
+## Commerce boundary
+
+`commerce/catalogue.js` normalises the feed for the current host. `commerce/bag.js` persists only variant IDs and quantities to local storage, checks stock and synchronises tabs. `commerce/checkout.js` provides shipping options, a quote and a test-only submit/receipt adapter. It makes no order requests. Receipts omit guest details and live in session storage. The UI lives in the view modules, collection, pages and store router.
+
+When connecting Meteore, replace these adapters. Revalidate variant IDs, stock, shipping and prices on the server before accepting an order. Keep the demo isolated from live payment and fulfilment. Catalogue specifications, fit measurements, stock, service terms and shipping rates are illustrative.
+
+## Manual smoke test
+
+Open a story, select its centre portrait, check the guide, change product and use Back. Refresh a direct link. Change size and quantity in the bag, refresh, remove the last item and add again. Try both delivery rates, submit a test order and reload the receipt. Confirm the bag is empty. Repeat on a narrow phone and desktop. The document and static host headers request no indexing. This is not access control.

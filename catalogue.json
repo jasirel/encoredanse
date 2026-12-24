@@ -1,0 +1,423 @@
+{
+  "schema_version": "1.0",
+  "merchant_id": "encore-danse",
+  "mode": "test",
+  "language": "fr",
+  "currency": "EUR",
+  "products": [
+    {
+      "id": "ed-bains",
+      "slug": "robe-les-bains",
+      "name": "Robe Les Bains",
+      "collection": "femme",
+      "canonical_url": "https://encoredanse.com/?produit=robe-les-bains",
+      "price": 245,
+      "currency": "EUR",
+      "colour": "Ivoire",
+      "description": "Un lien de satin se noue à la nuque et se prolonge en deux pans libres. Le dos se découvre jusqu’à la taille, la jupe effleure la cheville.",
+      "materials": "100 % soie, satin",
+      "care": "Nettoyage à sec délicat. Repasser sur l’envers à basse température.",
+      "fit": "Coupe en biais, ajustée aux hanches. Si vous hésitez entre deux tailles, prenez la plus grande.",
+      "images": {
+        "product": "https://encoredanse.com/a-table/pieces/bains.jpg",
+        "model": "https://encoredanse.com/a-table/ivoire.jpg",
+        "editorial": "https://encoredanse.com/silk.jpg"
+      },
+      "scenes": [
+        0
+      ],
+      "variants": [
+        {
+          "id": "ed-bains-ivr-xs",
+          "sku": "ED-BAINS-IVR-XS",
+          "size": "XS",
+          "colour": "Ivoire",
+          "inventory": 2
+        },
+        {
+          "id": "ed-bains-ivr-s",
+          "sku": "ED-BAINS-IVR-S",
+          "size": "S",
+          "colour": "Ivoire",
+          "inventory": 5
+        },
+        {
+          "id": "ed-bains-ivr-m",
+          "sku": "ED-BAINS-IVR-M",
+          "size": "M",
+          "colour": "Ivoire",
+          "inventory": 4
+        },
+        {
+          "id": "ed-bains-ivr-l",
+          "sku": "ED-BAINS-IVR-L",
+          "size": "L",
+          "colour": "Ivoire",
+          "inventory": 1
+        },
+        {
+          "id": "ed-bains-ivr-xl",
+          "sku": "ED-BAINS-IVR-XL",
+          "size": "XL",
+          "colour": "Ivoire",
+          "inventory": 0
+        }
+      ]
+    },
+    {
+      "id": "ed-table",
+      "slug": "robe-a-table",
+      "name": "Robe À Table",
+      "collection": "femme",
+      "canonical_url": "https://encoredanse.com/?produit=robe-a-table",
+      "price": 295,
+      "currency": "EUR",
+      "colour": "Bordeaux",
+      "description": "Une épaule nue, l’autre enveloppée dans un drapé qui se prolonge en écharpe. Les plis se resserrent à la taille et la jupe tombe droit.",
+      "materials": "92 % viscose, 8 % élasthanne",
+      "care": "Laver à la main à froid. Sécher à plat, sans essorer.",
+      "fit": "Coupe longue près du corps. Prenez votre taille habituelle.",
+      "images": {
+        "product": "https://encoredanse.com/a-table/pieces/table.jpg",
+        "model": "https://encoredanse.com/a-table/robe.jpg",
+        "editorial": "https://encoredanse.com/garnet-dinner.jpg"
+      },
+      "scenes": [
+        2
+      ],
+      "variants": [
+        {
+          "id": "ed-table-brd-xs",
+          "sku": "ED-TABLE-BRD-XS",
+          "size": "XS",
+          "colour": "Bordeaux",
+          "inventory": 1
+        },
+        {
+          "id": "ed-table-brd-s",
+          "sku": "ED-TABLE-BRD-S",
+          "size": "S",
+          "colour": "Bordeaux",
+          "inventory": 4
+        },
+        {
+          "id": "ed-table-brd-m",
+          "sku": "ED-TABLE-BRD-M",
+          "size": "M",
+          "colour": "Bordeaux",
+          "inventory": 3
+        },
+        {
+          "id": "ed-table-brd-l",
+          "sku": "ED-TABLE-BRD-L",
+          "size": "L",
+          "colour": "Bordeaux",
+          "inventory": 0
+        },
+        {
+          "id": "ed-table-brd-xl",
+          "sku": "ED-TABLE-BRD-XL",
+          "size": "XL",
+          "colour": "Bordeaux",
+          "inventory": 2
+        }
+      ]
+    },
+    {
+      "id": "ed-route",
+      "slug": "robe-en-route",
+      "name": "Robe En Route",
+      "collection": "femme",
+      "canonical_url": "https://encoredanse.com/?produit=robe-en-route",
+      "price": 225,
+      "currency": "EUR",
+      "colour": "Noir",
+      "description": "Deux bretelles fines dessinent un dos bénitier. Une fente au bas de la jupe accompagne le pas.",
+      "materials": "100 % viscose satinée",
+      "care": "Laver à la main à froid. Sécher à plat et repasser sur l’envers.",
+      "fit": "Coupe midi fluide, près des hanches. Prenez votre taille habituelle.",
+      "images": {
+        "product": "https://encoredanse.com/a-table/pieces/route.jpg",
+        "model": "https://encoredanse.com/a-table/route.jpg",
+        "editorial": "https://encoredanse.com/story/drive.jpg"
+      },
+      "scenes": [
+        1
+      ],
+      "variants": [
+        {
+          "id": "ed-route-noi-xs",
+          "sku": "ED-ROUTE-NOI-XS",
+          "size": "XS",
+          "colour": "Noir",
+          "inventory": 0
+        },
+        {
+          "id": "ed-route-noi-s",
+          "sku": "ED-ROUTE-NOI-S",
+          "size": "S",
+          "colour": "Noir",
+          "inventory": 2
+        },
+        {
+          "id": "ed-route-noi-m",
+          "sku": "ED-ROUTE-NOI-M",
+          "size": "M",
+          "colour": "Noir",
+          "inventory": 6
+        },
+        {
+          "id": "ed-route-noi-l",
+          "sku": "ED-ROUTE-NOI-L",
+          "size": "L",
+          "colour": "Noir",
+          "inventory": 3
+        },
+        {
+          "id": "ed-route-noi-xl",
+          "sku": "ED-ROUTE-NOI-XL",
+          "size": "XL",
+          "colour": "Noir",
+          "inventory": 1
+        }
+      ]
+    },
+    {
+      "id": "ed-invitation",
+      "slug": "robe-invitation",
+      "name": "Robe L’Invitation",
+      "collection": "femme",
+      "canonical_url": "https://encoredanse.com/?produit=robe-invitation",
+      "price": 265,
+      "currency": "EUR",
+      "colour": "Chocolat",
+      "description": "Le satin chocolat tombe en plis souples dans le dos. La jupe s’évase à mi-mollet pour laisser le mouvement libre.",
+      "materials": "95 % soie, 5 % élasthanne",
+      "care": "Nettoyage à sec délicat. Repassage doux sur l’envers.",
+      "fit": "Coupe évasée à fines bretelles. Choisissez la taille correspondant à votre tour de poitrine.",
+      "images": {
+        "product": "https://encoredanse.com/a-table/pieces/invitation.jpg",
+        "model": "https://encoredanse.com/story/steps.jpg",
+        "editorial": "https://encoredanse.com/story/steps.jpg"
+      },
+      "scenes": [
+        3
+      ],
+      "variants": [
+        {
+          "id": "ed-invitation-cho-xs",
+          "sku": "ED-INVITATION-CHO-XS",
+          "size": "XS",
+          "colour": "Chocolat",
+          "inventory": 3
+        },
+        {
+          "id": "ed-invitation-cho-s",
+          "sku": "ED-INVITATION-CHO-S",
+          "size": "S",
+          "colour": "Chocolat",
+          "inventory": 0
+        },
+        {
+          "id": "ed-invitation-cho-m",
+          "sku": "ED-INVITATION-CHO-M",
+          "size": "M",
+          "colour": "Chocolat",
+          "inventory": 4
+        },
+        {
+          "id": "ed-invitation-cho-l",
+          "sku": "ED-INVITATION-CHO-L",
+          "size": "L",
+          "colour": "Chocolat",
+          "inventory": 1
+        },
+        {
+          "id": "ed-invitation-cho-xl",
+          "sku": "ED-INVITATION-CHO-XL",
+          "size": "XL",
+          "colour": "Chocolat",
+          "inventory": 2
+        }
+      ]
+    },
+    {
+      "id": "ed-danse",
+      "slug": "robe-derniere-danse",
+      "name": "Robe Dernière Danse",
+      "collection": "femme",
+      "canonical_url": "https://encoredanse.com/?produit=robe-derniere-danse",
+      "price": 255,
+      "currency": "EUR",
+      "colour": "Noir",
+      "description": "Une robe noire à décolleté souple, suspendue à deux fines bretelles. Le satin prend la lumière de la piste jusqu’au lever du jour.",
+      "materials": "100 % soie, satin",
+      "care": "Confier à un professionnel pour un nettoyage à sec délicat.",
+      "fit": "Coupe longue en biais, légèrement évasée. Prenez votre taille habituelle.",
+      "images": {
+        "product": "https://encoredanse.com/a-table/pieces/danse.jpg",
+        "model": "https://encoredanse.com/story/dawn.jpg",
+        "editorial": "https://encoredanse.com/dance.jpg"
+      },
+      "scenes": [
+        4,
+        5
+      ],
+      "variants": [
+        {
+          "id": "ed-danse-noi-xs",
+          "sku": "ED-DANSE-NOI-XS",
+          "size": "XS",
+          "colour": "Noir",
+          "inventory": 2
+        },
+        {
+          "id": "ed-danse-noi-s",
+          "sku": "ED-DANSE-NOI-S",
+          "size": "S",
+          "colour": "Noir",
+          "inventory": 5
+        },
+        {
+          "id": "ed-danse-noi-m",
+          "sku": "ED-DANSE-NOI-M",
+          "size": "M",
+          "colour": "Noir",
+          "inventory": 2
+        },
+        {
+          "id": "ed-danse-noi-l",
+          "sku": "ED-DANSE-NOI-L",
+          "size": "L",
+          "colour": "Noir",
+          "inventory": 3
+        },
+        {
+          "id": "ed-danse-noi-xl",
+          "sku": "ED-DANSE-NOI-XL",
+          "size": "XL",
+          "colour": "Noir",
+          "inventory": 0
+        }
+      ]
+    },
+    {
+      "id": "ed-lin",
+      "slug": "chemise-les-bains",
+      "name": "Chemise Les Bains",
+      "collection": "homme",
+      "canonical_url": "https://encoredanse.com/?produit=chemise-les-bains",
+      "price": 145,
+      "currency": "EUR",
+      "colour": "Ivoire",
+      "description": "Une chemise de lin légère à col ouvert et poche poitrine. Ses manches longues se retroussent au sortir de l’eau.",
+      "materials": "100 % lin",
+      "care": "Laver à 30 °C avec des couleurs similaires. Sécher sur cintre, repasser encore humide.",
+      "fit": "Coupe ample, épaules tombantes. Pour un porté plus ajusté, prenez une taille en dessous.",
+      "images": {
+        "product": "https://encoredanse.com/a-table/pieces/lin.jpg",
+        "model": "https://encoredanse.com/a-table/lin.jpg",
+        "editorial": "https://encoredanse.com/a-table/bain.jpg"
+      },
+      "scenes": [
+        0
+      ],
+      "variants": [
+        {
+          "id": "ed-lin-ivr-s",
+          "sku": "ED-LIN-IVR-S",
+          "size": "S",
+          "colour": "Ivoire",
+          "inventory": 3
+        },
+        {
+          "id": "ed-lin-ivr-m",
+          "sku": "ED-LIN-IVR-M",
+          "size": "M",
+          "colour": "Ivoire",
+          "inventory": 4
+        },
+        {
+          "id": "ed-lin-ivr-l",
+          "sku": "ED-LIN-IVR-L",
+          "size": "L",
+          "colour": "Ivoire",
+          "inventory": 6
+        },
+        {
+          "id": "ed-lin-ivr-xl",
+          "sku": "ED-LIN-IVR-XL",
+          "size": "XL",
+          "colour": "Ivoire",
+          "inventory": 2
+        },
+        {
+          "id": "ed-lin-ivr-xxl",
+          "sku": "ED-LIN-IVR-XXL",
+          "size": "XXL",
+          "colour": "Ivoire",
+          "inventory": 0
+        }
+      ]
+    },
+    {
+      "id": "ed-costume",
+      "slug": "costume-a-table",
+      "name": "Costume À Table",
+      "collection": "homme",
+      "canonical_url": "https://encoredanse.com/?produit=costume-a-table",
+      "price": 495,
+      "currency": "EUR",
+      "colour": "Bleu nuit",
+      "description": "Une veste souple à deux boutons et un pantalon à pinces dans le même bleu nuit. Les deux pièces se portent ensemble ou séparément.",
+      "materials": "60 % laine, 40 % lin. Doublure en viscose.",
+      "care": "Nettoyer les deux pièces ensemble à sec. Aérer sur cintre après chaque sortie.",
+      "fit": "Veste droite et pantalon à taille naturelle. Les deux pièces sont proposées dans la même taille.",
+      "images": {
+        "product": "https://encoredanse.com/a-table/pieces/costume.jpg",
+        "model": "https://encoredanse.com/a-table/costume.jpg",
+        "editorial": "https://encoredanse.com/a-table/homme.jpg"
+      },
+      "scenes": [
+        1
+      ],
+      "variants": [
+        {
+          "id": "ed-costume-bnm-46",
+          "sku": "ED-COSTUME-BNM-46",
+          "size": "46",
+          "colour": "Bleu nuit",
+          "inventory": 1
+        },
+        {
+          "id": "ed-costume-bnm-48",
+          "sku": "ED-COSTUME-BNM-48",
+          "size": "48",
+          "colour": "Bleu nuit",
+          "inventory": 0
+        },
+        {
+          "id": "ed-costume-bnm-50",
+          "sku": "ED-COSTUME-BNM-50",
+          "size": "50",
+          "colour": "Bleu nuit",
+          "inventory": 4
+        },
+        {
+          "id": "ed-costume-bnm-52",
+          "sku": "ED-COSTUME-BNM-52",
+          "size": "52",
+          "colour": "Bleu nuit",
+          "inventory": 2
+        },
+        {
+          "id": "ed-costume-bnm-54",
+          "sku": "ED-COSTUME-BNM-54",
+          "size": "54",
+          "colour": "Bleu nuit",
+          "inventory": 1
+        }
+      ]
+    }
+  ]
+}

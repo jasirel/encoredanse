@@ -1,0 +1,11 @@
+.git/
+.agents/
+.codex/
+.aws/
+AGENTS.md
+README.md
+tests/
+wrangler.toml
+a-table/index.html
+a-table/collection.js
+a-table/collection.css
