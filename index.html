@@ -16,33 +16,37 @@ body,h1,h2 { margin:0 }
 [hidden] { display:none !important }
 a,button { text-decoration:none; color:inherit; border:0; background:none; padding:0; cursor:pointer; font:500 11px/1.35 "Helvetica Neue",Arial,sans-serif; text-transform:uppercase; letter-spacing:.14em; text-shadow:0 1px 5px #0008 }
 a:focus-visible,button:focus-visible { outline:2px solid currentColor; outline-offset:-4px }
-.cover { display:grid; height:100svh; grid-template-columns:1fr 1fr; isolation:isolate; overflow:hidden }
-.door { position:relative; overflow:hidden; display:grid; justify-items:center; align-items:end; padding-bottom:max(6svh,28px); font-size:clamp(12px,1vw,16px); letter-spacing:.23em }
-.door::before { content:""; position:absolute; inset:0; z-index:-1; background:url('/encore-danse.jpg') left 50% / 200% clamp(100%,66.667vw,116%) no-repeat; transition:filter .6s }
-.door:last-child::before { background-position:right 50% }
+/* Each half of the 1536 × 1024 cover is a 3:4 portrait. Keep the
+   lettering at its natural aspect ratio, even on very tall screens. */
+.cover { display:grid; height:100svh; min-height:44vw; grid-template-columns:1fr 1fr; isolation:isolate; overflow:hidden }
+.door { --side:left; --focus:calc(50% + 37.5svh); position:relative; isolation:isolate; overflow:hidden; display:grid; justify-items:center; align-items:end; padding-bottom:clamp(12px,4svh,48px); font-size:clamp(12px,1vw,16px); letter-spacing:.23em; background:#110e0d }
+.door:last-child { --side:right; --focus:calc(50% - 37.5svh); background:#051e3c }
+.door::before,.door::after { content:""; position:absolute; inset:0; z-index:-1; background:url('/encore-danse.jpg') var(--side) 70% / 200% auto no-repeat; transition:filter .6s }
+/* Keep the upper crop centred on its half of the source. Fade into
+   the original full-width lettering below the faces. */
+.door::after { background-size:150svh auto; background-position:var(--focus) top; mask-image:linear-gradient(black 42%,transparent 55%) }
+.door::before { height:66.6667vw; top:68%; transform:translateY(-68%); background-position-y:top; mask-image:linear-gradient(transparent 38%,black 54% 83%,transparent) }
 .door span, .line { display:inline-block; position:relative; padding:12px 0 }
 .door span::after,.line::after { content:""; height:1px; background:currentColor; position:absolute; bottom:5px; inset-inline:0; transform:scaleX(0); transition:transform .4s }
 .door span::after { transform:scaleX(.34); opacity:.85 }
 .line[aria-current]::after,.door:focus-visible span::after,.line:focus-visible::after { transform:scaleX(1) }
 @media(hover:hover) {
   .door:hover span::after,.line:hover::after { transform:scaleX(1) }
-  .cover:has(.door:hover) .door:not(:hover)::before { filter:brightness(.76) }
+  .cover:has(.door:hover) .door:not(:hover)::before,.cover:has(.door:hover) .door:not(:hover)::after { filter:brightness(.76) }
 }
-@media(min-aspect-ratio: 17/10) {
-  .door::before { background-size:200% 116%; background-position-y:59% }
-  .door:last-child::before { background-position-y:59% }
-  .door { padding-bottom:3vh }
+@media(min-aspect-ratio:3/2), (max-aspect-ratio:3/4) {
+  .door::after { background-size:200% auto; background-position:var(--side) 23%; mask-image:linear-gradient(black 36%,transparent 44%) }
+  .door::before { height:auto; top:0; transform:none; background-position-y:77%; mask-image:linear-gradient(transparent 36%,black 44%) }
+  .door { padding-bottom:2.5svh }
 }
-@media(max-aspect-ratio:1/1) {
-  .cover { grid-template-columns:1fr; grid-template-rows:1fr 1fr }
+@media(max-aspect-ratio:3/4) {
+  .cover { min-height:176vw; grid-template-columns:1fr; grid-template-rows:1fr 1fr }
   .door { padding-bottom:1.75svh }
-  .door::before { background-size:200% 109%; background-position-y:65% }
-  .door:last-child::before { background-position-y:65% }
 }
 .story { --open:0 }
 .story[data-collection] { height:calc(100dvh + var(--travel)) }
 .entrance { position:fixed; inset:0; z-index:10; pointer-events:none; overflow:hidden; background:#061728 }
-.entrance .door::before { filter:none !important }
+.entrance .door::before,.entrance .door::after { filter:none !important }
 .entrance[data-path="femme"] { background:#21130b }
 .entrance img { position:absolute; object-fit:cover }
 .strip[data-path="femme"] .scene:first-child .portrait img { object-position:65% 22% }
@@ -273,7 +277,7 @@ function revealPortrait(start, portrait) {
   });
   const timing = {duration:2200,fill:'both'};
   const glide = 'cubic-bezier(.58,0,.24,1)';
-  const stacked = matchMedia('(max-aspect-ratio: 1/1)').matches;
+  const stacked = matchMedia('(max-aspect-ratio: 3/4)').matches;
   if (current.dataset.path === 'femme') {
     // Let the first face fall into shadow before her profile appears.
     backdrop.querySelector('[href="#femme"]').animate([
