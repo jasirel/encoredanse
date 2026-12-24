@@ -2,6 +2,7 @@ import {t,onLanguage,regionName} from './language.js';
 import {variants,money,thumbnail} from './catalogue.js';
 import {bag} from './bag.js';
 import {checkout,quote,shipping,destinations} from './checkout.js';
+import {parseAddress} from './address.js';
 
 export const transaction = document.querySelector('#transaction');
 const find = selector => transaction.querySelector(selector);
@@ -11,6 +12,21 @@ const submit = find('[type=submit]');
 const edit = find('.edit-bag');
 const summary = find('.summary');
 for (const country of destinations) form.elements.country.add(new Option(regionName(country),country));
+// The demo only parses complete pasted addresses locally. Never start the search adapter.
+function fillFields(values) {
+  for (const [field,value] of Object.entries(values)) form.elements[field].value = value;
+}
+find('.sample-details').onclick = () => {
+  fillFields({email:'camille@example.com',firstName:'Camille',lastName:'Exemple',
+    street:'17 rue de la Dernière Danse',postcode:'75001',city:'Paris',country:'FR'});
+  form.elements.email.focus();
+};
+form.elements.street.addEventListener('paste',event => {
+  const address = parseAddress(event.clipboardData?.getData('text/plain') || '',destinations);
+  if (!address) return;
+  event.preventDefault();
+  fillFields(address);
+});
 for (const option of shipping) {
   const label = document.createElement('label');
   label.innerHTML = '<input type="radio" name="delivery" required><span></span><strong></strong>';
@@ -57,6 +73,7 @@ function review() {
   showSummary(quote(lines,form.elements.delivery.value));
 }
 function showResult(receipt,title) {
+  form.reset();
   edit.hidden = form.hidden = true;
   confirmation.hidden = false;
   summary.hidden = !receipt;
@@ -113,5 +130,7 @@ export function showCheckout(receiptId,navigate) {
   title.tabIndex = -1;
   title.focus({preventScroll:true});
 }
+// Clear abandoned guest details even when the browser keeps this page in history.
+window.addEventListener('pagehide', () => form.reset());
 find('.shipping').onchange = review;
 bag.subscribe(() => { if (!transaction.hidden && !form.hidden) review(); });

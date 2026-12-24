@@ -1,4 +1,8 @@
 name = "encoredanse"
 compatibility_date = "2026-12-23"
+
+[build]
+command = "python3 release.py && python3 release.py --check"
+
 [assets]
-directory = "./"
+directory = "./dist"

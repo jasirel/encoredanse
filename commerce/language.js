@@ -37,7 +37,7 @@ function refresh() {
   document.documentElement.lang = locale();
   translate(document);
   translate(document.querySelector('#bag-item').content);
-  for (const img of document.querySelectorAll('.scene img')) img.alt = t('alt')[img.getAttribute('src')];
+  for (const img of document.querySelectorAll('.scene img')) img.alt = t('alt')[img.dataset.src];
   for (const control of controls) {
     control.querySelector('span').textContent = language.toUpperCase();
     const select = control.querySelector('select');
@@ -85,5 +85,5 @@ function picker() {
 }
 document.querySelector('.cover').after(picker());
 for (const el of document.querySelectorAll('.gender .bag-icon, .detail .bag-icon, #bag .dismiss')) el.before(picker());
-for (const el of document.querySelectorAll('.footer-tools, .checkout-tools')) el.append(picker());
+for (const el of document.querySelectorAll('.footer-tools, .checkout-tools, #recovery')) el.append(picker());
 refresh();

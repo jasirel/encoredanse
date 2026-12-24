@@ -11,6 +11,10 @@ products = feed['products']
 variants = [v for product in products for v in product['variants']]
 assert feed['mode'] == 'test' and feed['currency'] == 'EUR'
 assert 'name="robots" content="noindex' in html and 'noindex' in (ROOT / '_headers').read_text()
+assert "connect-src 'self'; form-action 'none'" in html
+assert 'method="dialog"' in html and html.index('class="summary"') < html.index('type="submit"')
+assert 'as="image"' not in html
+assert not re.search(r'<img [^>]*\ssrc="', html.split('<section class="story"',1)[1].split('</section>',1)[0])
 for records, fields in [(products, ('id','slug','canonical_url')), (variants, ('id','sku'))]:
     for field in fields:
         assert len({r[field] for r in records if r[field]}) == len(records), field
@@ -21,6 +25,9 @@ for p in products:
     assert p['price'] > 0 and p['currency'] == feed['currency']
     assert all(p[k] for k in ('name','description','colour','materials','fit','care','variants','scenes'))
     assert len({v['size'] for v in p['variants']}) == len(p['variants'])
+    for width in (480,768):
+        size = (ROOT / 'commerce/thumbs' / f"{p['id']}-model-{width}.jpg").stat().st_size
+        assert 0 < size < (130000 if width == 480 else 270000)
     for v in p['variants']:
         assert v['colour'] == p['colour'] and v['size']
         assert type(v['inventory']) is int and v['inventory'] >= 0

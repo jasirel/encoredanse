@@ -5,7 +5,7 @@ export const shipping = [
   {id:'standard', cost:8},
   {id:'express', cost:18}
 ];
-export const destinations = ['FR','PT','ES','DE','BE','IT','NL'];
+export const destinations = ['FR','PT','ES','DE','BE','IT','NL','GB'];
 export function quote(lines, method) {
   const delivery = shipping.find(option => option.id === method);
   if (!delivery || !lines.length) throw new Error('checkBag');

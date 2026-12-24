@@ -40,6 +40,26 @@ export const pages = {
     copy:() => paragraph('terms1')+section('termsCollection','terms2')+section('orderTitle','terms3')+contact()
   }
 };
+// Reuse the service pages inside a modal so size, product scroll and focus survive.
+const help = document.querySelector('.help-panel');
+function openHelp(slug) {
+  const page = pages[slug];
+  help.querySelector('#help-title').textContent = t(page.title);
+  help.querySelector('.help-copy').innerHTML = page.copy();
+  if (!help.open) help.showModal();
+  help.scrollTop = 0;
+  help.querySelector('.dismiss').focus({preventScroll:true});
+}
+for (const button of document.querySelectorAll('[data-help]')) {
+  button.onclick = () => openHelp(button.dataset.help);
+}
+help.querySelector('.dismiss').onclick = () => help.close();
+help.addEventListener('click', event => {
+  if (event.target.closest('a[href="/?page=contact"]')) {
+    event.preventDefault();
+    openHelp('contact');
+  }
+});
 const nav = footer.querySelector('nav');
 for (const [slug,page] of Object.entries(pages)) {
   const link = document.createElement('a');

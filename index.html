@@ -2,18 +2,21 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="canonical" href="https://encoredanse.com/">
 <link rel="alternate" type="application/json" title="Catalogue Encore Danse" href="/catalogue.json">
-<link rel="preload" as="fetch" href="/catalogue.json" crossorigin>
 <link rel="preload" as="fetch" href="/commerce/locales/fr.json" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Encore Danse — Femme et Homme</title>
 <meta name="description" content="Encore Danse — Clothing for the last dance.">
 <meta property="og:image" content="https://encoredanse.com/encore-danse.jpg">
-<link rel="preload" as="image" href="/encore-danse.jpg">
-<link rel="preload" as="image" href="/silk.jpg">
-<link rel="preload" as="image" href="/a-table/bain.jpg">
+<script>
+  // Only the landing route needs the split cover before the router starts.
+  if (!location.search && (!location.hash || location.hash === '#accueil')) {
+    document.documentElement.classList.add('show-cover');
+  }
+</script>
 <style>
 * { box-sizing:border-box }
 :root { color-scheme:dark; background:#0b0906; color:#fff1d8; --edge:clamp(22px,3.8vw,72px); --base:clamp(28px,5.2svh,70px) }
@@ -23,10 +26,11 @@ a,button { text-decoration:none; color:inherit; border:0; background:none; paddi
 a:focus-visible,button:focus-visible { outline:2px solid currentColor; outline-offset:-4px }
 /* Each half of the 1536 × 1024 cover is a 3:4 portrait. Keep the
    lettering at its natural aspect ratio, even on very tall screens. */
+.show-cover,.entrance { --cover-photo:url('/encore-danse.jpg') }
 .cover { display:grid; height:100svh; min-height:44vw; grid-template-columns:1fr 1fr; isolation:isolate; overflow:hidden }
 .door { --side:left; --focus:calc(50% + 37.5svh); position:relative; isolation:isolate; overflow:hidden; display:grid; justify-items:center; align-items:end; padding-bottom:clamp(12px,4svh,48px); font-size:clamp(12px,1vw,16px); letter-spacing:.23em; background:#110e0d }
 .door:last-child { --side:right; --focus:calc(50% - 37.5svh); background:#051e3c }
-.door::before,.door::after { content:""; position:absolute; inset:0; z-index:-1; background:url('/encore-danse.jpg') var(--side) 70% / 200% auto no-repeat; transition:filter .6s }
+.door::before,.door::after { content:""; position:absolute; inset:0; z-index:-1; background:var(--cover-photo,none) var(--side) 70% / 200% auto no-repeat; transition:filter .6s }
 /* Keep the upper crop centred on its half of the source. Fade into
    the original full-width lettering below the faces. */
 .door::after { background-size:150svh auto; background-position:var(--focus) top; mask-image:linear-gradient(black 42%,transparent 55%) }
@@ -101,8 +105,8 @@ body:has(dialog[open]) { overflow:hidden }
   *::before,*::after { transition:none !important }
 }
 </style>
-<link rel="stylesheet" href="/commerce/collection.css">
-<link rel="stylesheet" href="/commerce/shop.css?v=languages">
+<link rel="stylesheet" href="/commerce/collection.css?v=demo2">
+<link rel="stylesheet" href="/commerce/shop.css?v=demo2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -121,6 +125,9 @@ body:has(dialog[open]) { overflow:hidden }
   <a class="door" href="#femme"><span lang="fr" data-i18n="femme">Femme</span></a>
   <a class="door" href="#homme"><span lang="fr" data-i18n="homme">Homme</span></a>
 </h1>
+<button type="button" class="bag-icon entrance-bag" aria-haspopup="dialog" aria-label="Panier" hidden>
+  <svg width="20" height="22" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M3.3 7h15.4L20 22H2L3.3 7Z"/><path d="M7 10V6a4 4 0 0 1 8 0v4"/></svg><span>0</span>
+</button>
 <section class="story" hidden aria-label="Collections Encore Danse" data-label="stories">
   <div class="frame">
     <nav class="bar" aria-label="Collections" data-label="collections">
@@ -132,53 +139,53 @@ body:has(dialog[open]) { overflow:hidden }
     </nav>
     <div class="strip" data-path="femme" hidden>
       <div class="scene">
-        <img loading="lazy" decoding="async" src="/story/ladder.jpg" alt="Une nageuse remonte à bord">
-        <a class="portrait" aria-haspopup="dialog"><img decoding="async" src="/silk.jpg" alt="Robe ivoire dos nu sur le pont"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
-        <img loading="lazy" decoding="async" src="/story/sauna.jpg" alt="Un sauna en cèdre face à la mer">
+        <img decoding="async" data-src="/story/ladder.jpg" alt="Une nageuse remonte à bord">
+        <a class="portrait" aria-haspopup="dialog"><img decoding="async" data-src="/silk.jpg" alt="Robe ivoire dos nu sur le pont"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
+        <img decoding="async" data-src="/story/sauna.jpg" alt="Un sauna en cèdre face à la mer">
         <div class="caption"><h2 lang="fr" data-i18n="baths">Les bains</h2><time>17:42</time></div>
       </div>
       <div class="scene">
-        <img loading="lazy" decoding="async" src="/story/road.jpg" style="--crop:38%" alt="La route en corniche">
-        <a class="portrait" aria-haspopup="dialog"><img loading="lazy" decoding="async" src="/story/drive.jpg" style="--height:38%" alt="Robe noire dos nu et créoles en or dans le cabriolet"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
-        <img loading="lazy" decoding="async" src="/story/wind.jpg" alt="Les cheveux au vent">
+        <img decoding="async" data-src="/story/road.jpg" style="--crop:38%" alt="La route en corniche">
+        <a class="portrait" aria-haspopup="dialog"><img decoding="async" data-src="/story/drive.jpg" style="--height:38%" alt="Robe noire dos nu et créoles en or dans le cabriolet"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
+        <img decoding="async" data-src="/story/wind.jpg" alt="Les cheveux au vent">
         <div class="caption"><h2 lang="fr" data-i18n="drive">En route</h2><time>19:16</time></div>
       </div>
       <div class="scene">
-        <img loading="lazy" decoding="async" src="/story/bread.jpg" style="--crop:68%" alt="Du pain partagé entre amis">
-        <a class="portrait" aria-haspopup="dialog"><img loading="lazy" decoding="async" src="/garnet-dinner.jpg" alt="Robe drapée bordeaux"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
-        <img loading="lazy" decoding="async" src="/story/wine.jpg" style="--crop:59%" alt="Un verre de vin blanc face à la baie">
+        <img decoding="async" data-src="/story/bread.jpg" style="--crop:68%" alt="Du pain partagé entre amis">
+        <a class="portrait" aria-haspopup="dialog"><img decoding="async" data-src="/garnet-dinner.jpg" alt="Robe drapée bordeaux"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
+        <img decoding="async" data-src="/story/wine.jpg" style="--crop:59%" alt="Un verre de vin blanc face à la baie">
         <div class="caption"><h2 lang="fr" data-i18n="dinner">À table</h2><time>20:38</time></div>
       </div>
       <div class="scene full-length">
-        <img loading="lazy" decoding="async" src="/story/taxi.jpg" alt="Les lumières du port depuis le taxi">
-        <a class="portrait" aria-haspopup="dialog"><img loading="lazy" decoding="async" src="/story/steps.jpg" style="--height:30%" alt="Robe en satin chocolat dans les escaliers"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
-        <img loading="lazy" decoding="async" src="/story/terrace.jpg" alt="La foule sur une terrasse au-dessus de la mer">
+        <img decoding="async" data-src="/story/taxi.jpg" alt="Les lumières du port depuis le taxi">
+        <a class="portrait" aria-haspopup="dialog"><img decoding="async" data-src="/story/steps.jpg" style="--height:30%" alt="Robe en satin chocolat dans les escaliers"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
+        <img decoding="async" data-src="/story/terrace.jpg" alt="La foule sur une terrasse au-dessus de la mer">
         <div class="caption"><h2 lang="fr" data-i18n="invite">L’invitation</h2><time>22:54</time></div>
       </div>
       <div class="scene">
-        <img loading="lazy" decoding="async" src="/story/booth.jpg" alt="La piste de danse vue depuis les platines">
-        <a class="portrait" aria-haspopup="dialog"><img loading="lazy" decoding="async" src="/dance.jpg" style="--height:33%" alt="Robe noire à fines bretelles sur la piste"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
-        <img loading="lazy" decoding="async" src="/story/whisper.jpg" alt="Deux amies se confient un secret">
+        <img decoding="async" data-src="/story/booth.jpg" alt="La piste de danse vue depuis les platines">
+        <a class="portrait" aria-haspopup="dialog"><img decoding="async" data-src="/dance.jpg" style="--height:33%" alt="Robe noire à fines bretelles sur la piste"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
+        <img decoding="async" data-src="/story/whisper.jpg" alt="Deux amies se confient un secret">
         <div class="caption"><h2 lang="fr" data-i18n="dance">La dernière danse</h2><time>01:37</time></div>
       </div>
       <div class="scene full-length" data-chapter="encore">
-        <img loading="lazy" decoding="async" src="/story/street.jpg" style="--crop:38%" alt="Le dernier réverbère allumé">
-        <a class="portrait" aria-haspopup="dialog"><img loading="lazy" decoding="async" src="/story/dawn.jpg" style="--height:19%" alt="En robe noire, pieds nus au bord de la mer, les chaussures à la main"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
-        <img loading="lazy" decoding="async" src="/story/sea.jpg" alt="Le soleil se lève sur la mer">
+        <img decoding="async" data-src="/story/street.jpg" style="--crop:38%" alt="Le dernier réverbère allumé">
+        <a class="portrait" aria-haspopup="dialog"><img decoding="async" data-src="/story/dawn.jpg" style="--height:19%" alt="En robe noire, pieds nus au bord de la mer, les chaussures à la main"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
+        <img decoding="async" data-src="/story/sea.jpg" alt="Le soleil se lève sur la mer">
         <div class="caption"><h2 lang="fr" data-i18n="encore">Encore</h2><time>05:48</time></div>
       </div>
     </div>
     <div class="strip" data-path="homme" hidden>
       <div class="scene">
-        <img loading="lazy" decoding="async" src="/riviera.jpg" style="--crop:81%" alt="Le sillage d’un bateau entre les pins de la côte">
-        <a class="portrait" aria-haspopup="dialog"><img decoding="async" src="/a-table/bain.jpg" alt="Chemise en lin ivoire à la sortie de l’eau"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
-        <img loading="lazy" decoding="async" src="/sail.jpg" alt="La voile dans la lumière dorée du soir">
+        <img decoding="async" data-src="/riviera.jpg" style="--crop:81%" alt="Le sillage d’un bateau entre les pins de la côte">
+        <a class="portrait" aria-haspopup="dialog"><img decoding="async" data-src="/a-table/bain.jpg" alt="Chemise en lin ivoire à la sortie de l’eau"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
+        <img decoding="async" data-src="/sail.jpg" alt="La voile dans la lumière dorée du soir">
         <div class="caption"><h2 lang="fr" data-i18n="baths">Les bains</h2><time>17:42</time></div>
       </div>
       <div class="scene">
-        <img loading="lazy" decoding="async" src="/terrace.jpg" alt="La baie à la lumière des bougies">
-        <a class="portrait" aria-haspopup="dialog"><img loading="lazy" decoding="async" src="/a-table/homme.jpg" alt="Costume bleu nuit et débardeur ivoire"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
-        <img loading="lazy" decoding="async" src="/after-dinner.jpg" style="--crop:43%" alt="Sous la table, un talon noir et un pan de robe bordeaux">
+        <img decoding="async" data-src="/terrace.jpg" alt="La baie à la lumière des bougies">
+        <a class="portrait" aria-haspopup="dialog"><img decoding="async" data-src="/a-table/homme.jpg" alt="Costume bleu nuit et débardeur ivoire"><span class="view-piece" aria-hidden="true" data-i18n="view">Voir la pièce</span></a>
+        <img decoding="async" data-src="/after-dinner.jpg" style="--crop:43%" alt="Sous la table, un talon noir et un pan de robe bordeaux">
         <div class="caption"><h2 lang="fr" data-i18n="dinner">À table</h2><time>20:38</time></div>
       </div>
     </div>
@@ -196,10 +203,26 @@ body:has(dialog[open]) { overflow:hidden }
     <header>
       <h2 id="collection-title" lang="fr" data-i18n="article">La <em lang="fr" data-i18n="collection">Collection</em></h2>
       <p class="edition"></p>
+      <p class="demo-copy" data-i18n="demoPiece">Démo · Prix et caractéristiques donnés à titre indicatif.</p>
     </header>
   </div>
 </section>
 </main>
+<section id="recovery" hidden>
+  <div class="signature" role="img" aria-label="Encore Danse"></div>
+  <div id="catalogue-status" hidden>
+    <h1 tabindex="-1" aria-live="polite" aria-atomic="true" data-i18n="loadingCatalogue">Chargement de la collection…</h1>
+    <button class="primary" type="button" data-i18n="retryCatalogue" hidden>Réessayer</button>
+  </div>
+  <div id="missing-piece" hidden>
+    <h1 tabindex="-1" data-i18n="missingPiece">Pièce introuvable</h1>
+    <p data-i18n="chooseCollection">Découvrez les collections.</p>
+    <nav data-label="collections" aria-label="Collections">
+      <a class="text-link" lang="fr" href="/#collection-femme">Femme</a>
+      <a class="text-link" lang="fr" href="/#collection-homme">Homme</a>
+    </nav>
+  </div>
+</section>
 <section id="service" hidden aria-labelledby="page-title">
   <nav class="service-bar" aria-label="Collections" data-label="collections">
     <div><a class="line" href="/#collection-femme" lang="fr" data-i18n="femme">Femme</a><a class="line" href="/#collection-homme" lang="fr" data-i18n="homme">Homme</a></div>
@@ -230,22 +253,29 @@ body:has(dialog[open]) { overflow:hidden }
   <div class="checkout-body">
     <form id="checkout" autocomplete="off" method="dialog">
       <h1 data-i18n="order">Finaliser ma commande</h1>
-      <p class="notice" data-i18n="notice">Simulation uniquement. Utilisez des coordonnées fictives. Aucun débit ni envoi.</p>
+      <p class="notice"><span data-i18n="notice">Simulation uniquement. Utilisez des coordonnées fictives. Aucun débit ni envoi.</span> <a class="text-link" href="/?page=confidentialite" target="_blank" rel="noopener" data-i18n="confidentialite">Confidentialité</a></p>
+      <button type="button" class="text-link sample-details" data-i18n="fictionalDetails">Utiliser des coordonnées fictives</button>
       <fieldset><legend data-i18n="contact">Contact</legend>
         <label class="wide" data-i18n="email">Adresse e-mail<input required type="email" name="email" maxlength="160" placeholder="camille@example.com"></label>
       </fieldset>
       <fieldset><legend data-i18n="address">Adresse de livraison</legend>
         <label data-i18n="firstName">Prénom<input required name="firstName" maxlength="70"></label>
         <label data-i18n="lastName">Nom<input required name="lastName" maxlength="70"></label>
-        <label class="wide" data-i18n="street">Adresse<input required name="street" maxlength="150"></label>
+        <div class="wide address-lookup">
+          <div class="row"><label for="street" data-i18n="street">Adresse</label>
+            <button type="button" class="text-link lookup-retry" data-i18n="changeAddress" hidden>Changer d’adresse</button>
+          </div>
+          <input required id="street" name="street" maxlength="150" autocomplete="off" aria-describedby="lookup-status">
+          <div class="address-list" id="addresses" hidden role="listbox" data-label="suggestions"></div>
+          <div id="lookup-note" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></div>
+          <div id="lookup-status" role="status"></div>
+          <button type="button" class="text-link lookup-manual" data-i18n="manualAddress" hidden>Mon adresse ne figure pas dans la liste</button>
+        </div>
         <label data-i18n="postcode">Code postal<input required name="postcode" maxlength="12"></label>
         <label data-i18n="city">Ville<input required name="city" maxlength="80"></label>
         <label class="wide" data-i18n="country">Pays<select required name="country"><option value="" data-i18n="chooseCountry">Choisir un pays</option></select></label>
       </fieldset>
       <fieldset class="shipping"><legend data-i18n="shipping">Livraison</legend></fieldset>
-      <div class="test-payment"><h2 data-i18n="payment">Paiement simulé</h2><p data-i18n="noCard">Aucune carte bancaire requise. Cette commande est fictive.</p></div>
-      <p role="alert"></p>
-      <button class="primary" type="submit">Simuler le paiement</button>
     </form>
     <div class="confirmation" hidden>
       <h1>Merci pour votre visite.</h1>
@@ -260,17 +290,22 @@ body:has(dialog[open]) { overflow:hidden }
       <div class="row"><span class="delivery-label"></span><span class="shipping-cost"></span></div>
       <div class="row grand-total" aria-live="polite"><span data-i18n="total">Total</span><span class="total"></span></div>
     </aside>
+    <div class="payment-step">
+      <div class="test-payment"><h2 data-i18n="payment">Paiement simulé</h2><p data-i18n="noCard">Aucune carte bancaire requise. Cette commande est fictive.</p></div>
+      <p role="alert"></p>
+      <button class="primary" form="checkout" type="submit">Simuler le paiement</button>
+    </div>
   </div>
 </section>
 
-<dialog class="detail" aria-labelledby="piece-name" aria-describedby="piece-description piece-price">
+<dialog class="detail" aria-labelledby="piece-name" aria-describedby="piece-description piece-price piece-demo">
   <button type="button" class="bag-icon" aria-haspopup="dialog" aria-label="Panier">
         <svg width="20" height="22" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M3.3 7h15.4L20 22H2L3.3 7Z"/><path d="M7 10V6a4 4 0 0 1 8 0v4"/></svg><span>0</span>
       </button>
   <button class="dismiss" aria-label="Fermer" data-label="close" autofocus></button>
   <div class="campaign">
     <div class="campaign-frame">
-      <img class="campaign-image" alt="">
+      <img class="campaign-image" fetchpriority="high" alt="">
       <div class="campaign-caption"><span lang="fr"></span><time></time></div>
       <button class="alternate line"></button>
     </div>
@@ -281,30 +316,44 @@ body:has(dialog[open]) { overflow:hidden }
       <h2 id="piece-name" lang="fr"></h2>
       <p id="piece-price"></p>
       <p id="piece-description"></p>
+      <p id="piece-demo" class="demo-copy" data-i18n="demoPiece">Démo · Prix et caractéristiques donnés à titre indicatif.</p>
     </div>
     <div class="selection">
       <div class="row"><label id="size-label" data-i18n="size">Taille</label><button class="text-link guide-link" aria-haspopup="dialog" data-i18n="guide">Guide des tailles</button></div>
       <div class="sizes" role="group" aria-labelledby="size-label"></div>
       <div class="availability" role="status"></div>
       <button class="primary add" data-i18n="add">Ajouter au panier</button>
+      <button type="button" class="primary notify" hidden></button>
     </div>
     <div class="specs">
       <details><summary data-i18n="fit">Description et coupe</summary><p class="description"></p><p class="fit"></p></details>
       <details><summary data-i18n="care">Matières et entretien</summary><p class="materials"></p><p class="care"></p></details>
     </div>
+    <nav class="piece-help" data-label="services" aria-label="La maison et ses services">
+      <button class="text-link" type="button" aria-haspopup="dialog" data-help="livraison" data-i18n="shipping">Livraison</button>
+      <button class="text-link" type="button" aria-haspopup="dialog" data-help="retours" data-i18n="retours">Retours et échanges</button>
+      <button class="text-link" type="button" aria-haspopup="dialog" data-help="contact" data-i18n="contact">Contact</button>
+    </nav>
     <div class="more"><h3 data-i18n="more">À découvrir aussi</h3><div class="miniatures"></div></div>
     <button class="chapter line" data-i18n="chapter">Voir le chapitre</button>
   </div>
 </dialog>
-<dialog class="guide panel" aria-labelledby="guide-title">
+<dialog class="help-panel panel" aria-labelledby="help-title">
+  <button type="button" class="dismiss" data-label="close" aria-label="Fermer" autofocus></button>
+  <h2 id="help-title"></h2>
+  <div class="help-copy"></div>
+</dialog>
+<dialog class="guide panel" aria-labelledby="guide-title" aria-describedby="measure-note">
   <button class="dismiss" aria-label="Fermer le guide" data-label="guideClose" autofocus></button>
   <h2 id="guide-title" data-i18n="guide">Guide des tailles</h2>
-  <p data-i18n="measure">Mesures du corps en centimètres. Prenez vos mesures sans serrer le mètre ruban.</p>
+  <p id="measure-note" data-i18n="measure">Guide de démonstration. Les mensurations en centimètres sont données à titre indicatif.</p>
+  <p data-i18n="howToMeasure">Mesurez le tour de poitrine et de hanches au point le plus large, et la taille au point le plus étroit. Gardez le ruban horizontal, sans serrer.</p>
   <table><thead><tr><th data-i18n="size">Taille</th><th data-i18n="chest">Poitrine</th><th data-i18n="waist">Taille naturelle</th><th data-i18n="hips">Hanches</th></tr></thead><tbody></tbody></table>
   <p class="fit"></p>
 </dialog>
-<dialog id="bag" aria-labelledby="bag-title">
+<dialog id="bag" aria-labelledby="bag-title" aria-describedby="bag-demo">
   <header><h2 id="bag-title" data-i18n="bag">Panier <span class="bag-count"></span></h2><button class="dismiss" aria-label="Fermer le panier" data-label="closeBag" autofocus></button></header>
+  <p id="bag-demo" class="demo-copy" data-i18n="demoBag">Démo · Prix indicatifs. Aucun achat ni envoi.</p>
   <div class="bag-lines"></div>
   <div class="bag-empty"><h2 data-i18n="empty">Votre panier est vide.</h2><a class="text-link" href="/#collection-femme" lang="fr" data-i18n="femme">Femme</a><a class="text-link" href="/#collection-homme" lang="fr" data-i18n="homme">Homme</a></div>
   <div class="bag-message" role="status"></div>
@@ -322,6 +371,10 @@ body:has(dialog[open]) { overflow:hidden }
     </div>
   </article>
 </template>
-<script type="module" src="/commerce/store.js?v=languages"></script>
+<aside id="restocked" role="status" hidden>
+  <div><span></span><a lang="fr" aria-haspopup="dialog"></a></div>
+  <button type="button" aria-label="Fermer">×</button>
+</aside>
+<script type="module" src="/commerce/store.js?v=demo2"></script>
 </body>
 </html>

@@ -29,7 +29,8 @@ for language, data in languages.items():
     assert data.keys() - {'products'} == expected, language
     assert data['storyLink'].count('{name}') == 1, language
     assert all(value for value in data.values()), language
-    assert '{n}' in data['stock'], language
+    assert '{n}' not in data['stock'] and 'last' not in data, language
+    assert all(data[key] for key in ('demoPiece','measure','demoBag','stock','sold')), language
     assert images == data['alt'].keys() and all(data['alt'].values()), language
     translated = data.get('products', {}) if language != 'fr' else {p['id']: p for p in products}
     assert translated.keys() == {p['id'] for p in products}, language

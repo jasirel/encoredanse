@@ -1,8 +1,43 @@
 # Encore Danse
 
-A multilingual static test merchant for Meteore. No build or payment credentials are required.
-Serve this directory over HTTP on loopback with `python3 -m http.server 8193 --bind 127.0.0.1`.
-Open [the storefront](http://127.0.0.1:8193/). Use fictional details only.
+A multilingual static demonstration storefront. Use fictional details only.
+
+## Local release candidate
+
+Run these commands from the repository root with Python 3.9 or later.
+
+```sh
+python3 tests/check_catalogue.py
+python3 tests/check_languages.py
+python3 tests/check_release.py
+python3 release.py
+python3 release.py --check
+```
+
+Run `node tests/check_demo.mjs` with Node 24+ for the offline checkout and recovery checks.
+Build again after each source change. Wrangler's assets directory is the generated
+`dist/` directory. Only the files explicitly listed in `release.py` are copied there.
+Review changes to the public list whenever photos, locales or modules change.
+The builder validates source dependencies and stages in a fresh temporary directory.
+It refuses symlinks or unexpected entries in the destination. Inspect and move
+unexpected files out of the generated directory before rebuilding. The read-only
+`--check` compares the package with current sources, including response headers.
+Wrangler builds the package from source and verifies it on every deployment.
+Keep this step enabled so fresh checkouts work without a committed dist directory.
+
+For a quick layout preview run `python3 -m http.server 8193 --bind 127.0.0.1 --directory dist`
+and open [the storefront](http://127.0.0.1:8193/). Python's static server ignores
+`_headers`. For security QA use a local preview that applies every header in the
+`/*` block. Check language switching, story navigation, direct product links,
+zoom, bag editing, both rates, simulated payment and receipt reload. Confirm no
+policy violations, third-party requests or order submissions.
+
+The policy permits the existing inline CSS and a single reviewed inline startup
+script by SHA-256 hash. If that script changes, review its contents before updating
+the hash in `_headers`. Keep the script restriction and the noindex directives.
+Building and checking the local package do not publish it. Obtain explicit founder
+approval for each push or release. Check the effective public headers after an
+approved deployment.
 
 ## Catalogue and routing
 
@@ -13,7 +48,8 @@ Run `python3 tests/check_catalogue.py` to validate identity, stock, images and e
 - Upsert products by `id`, variants by `variants[].id`. Each sellable size has a unique SKU, colour and integer inventory. Prices and currency are inherited from the product. Zero stock disables that size.
 - Preserve IDs, SKUs and slugs when changing content. The absolute canonical and image URLs use encoredanse.com. In local tests substitute the preview origin. The public domain does not serve these changes until publication.
 - Product URLs use `/?produit=robe-les-bains` so static hosts can handle reloads without rewrites. The editorial routes are `/#femme` and `/#homme`. Prefix either category with `collection-` to skip to the shop. Each product's `scenes` array maps to zero-based chapter positions in its own story. The first is the default.
-- Photography is reused from the campaign. Small JPEG copies in `commerce/thumbs` use the product ID and the role (model or product). For new pieces export at 192 and 268 pixels wide respectively. The originals remain untouched.
+- Photography is reused from the campaign. Small JPEG copies in `commerce/thumbs` use the product ID and the role (model or product). For new pieces export at 192 and 268 pixels wide respectively. Run `python3 tests/export_models.py` on macOS to rebuild the 480 and 768 pixel delivery copies from the original 2:3 model photos. The originals remain untouched. Direct links defer the cover, alternate views and hidden scenes. Zoom uses the original garment photo.
+- The storefront validates the test feed before loading the bag. A failed, incomplete or stalled response offers an in-place retry after at most eight seconds per request. A missing product instead links to both collections. Run `python3 tests/preview_failures.py` for the isolated loopback preview on port 8215. Open a product, add a size, reload and retry through HTTP 503, malformed data and a stalled response. The fourth attempt restores the original product and bag.
 
 ## Languages
 
@@ -28,6 +64,12 @@ Full product names come exclusively from `catalogue.json` and stay in French. Tr
 `commerce/catalogue.js` normalises the feed for the current host. `commerce/bag.js` persists only variant IDs and quantities to local storage, checks stock and synchronises tabs. `commerce/checkout.js` provides shipping options, a quote and a test-only submit/receipt adapter. It makes no order requests. Receipts omit guest details and live in session storage. The UI lives in the view modules, collection, pages and store router.
 
 When connecting Meteore, replace these adapters. Revalidate variant IDs, stock, shipping and prices on the server before accepting an order. Keep the demo isolated from live payment and fulfilment. Catalogue specifications, fit measurements, stock, service terms and shipping rates are illustrative.
+
+## Availability and delivery
+
+Sold-out sizes offer an on-site alert. `commerce/restock.js` saves variant IDs under `encore.restock.v1` in the current browser. On a subsequent page load with replenished catalogue stock, a notice links to the product with the watched size selected. Opening or dismissing it clears that alert. The demo has no background email or push delivery.
+
+The demo accepts manually entered fictional details or fills an editable example. Pasting a complete address such as “18 Example Way, London NW1 6XE, UK” is parsed in the browser. The release includes the local parser in `commerce/address.js`. The dormant Photon adapter and its search UI stay outside the package. A content security policy restricts connections to the current origin and blocks native form submission. No customer data is sent or saved in the receipt. Delivery covers the eight configured demo destinations including the United Kingdom, with illustrative euro rates.
 
 ## Manual smoke test
 

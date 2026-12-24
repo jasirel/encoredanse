@@ -27,7 +27,7 @@
 .piece-label { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding-top:clamp(8px,.72vw,20px) }
 .piece-label span:last-child { white-space:nowrap; font-size:.82em; letter-spacing:0 }
 @media(hover:hover) {
-  .piece:hover .still { opacity:1 }
+  .piece:hover .still.ready { opacity:1 }
 }
 @media(prefers-reduced-motion:no-preference) {
   .pictures .still { transition:opacity .55s ease }
@@ -114,13 +114,24 @@ dialog::backdrop { background:#100c0880 }
 .product-copy { margin:20px auto 24px; display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:8px 14px }
 .product-copy h2 { font:italic 400 clamp(27px,2.4vw,48px)/1.08 Georgia,serif; letter-spacing:-.045em }
 .product-copy p { margin:0; font-size:14px }
-#piece-description { color:#665f56 }
+.demo-copy,.product-copy .demo-copy { grid-column:1/-1; color:#605d57; font:12px/1.45 var(--sans) }
+.catalogue .demo-copy { max-width:37ch; margin:12px 0 0 }
+#piece-description { color:#554f48; grid-column:1/-1; line-height:1.4 }
+.piece-cut { display:block; margin-top:5px; font:400 12px/1.4 var(--sans); color:#605d57 }
+.guide-link.text-link { min-height:44px; font-size:13px }
+.piece-help { display:flex; flex-wrap:wrap; align-items:center; gap:0 18px; margin-top:4px }
+.piece-help .text-link { min-height:44px; font-size:13px }
+.panel .help-copy h2 { font:500 15px/1.4 var(--sans); margin:1.2em 0 .25em }
+.panel .help-copy p { margin:0 0 .9em; color:#514d45 }
+.panel .help-copy a { text-transform:none; text-decoration:underline; text-underline-offset:3px; font:inherit; letter-spacing:0 }
+.panel { overscroll-behavior:contain }
+.panel :is(a,button):focus-visible,.miniatures a:focus-visible,.piece-help button:focus-visible,.guide-link:focus-visible,summary:focus-visible { outline:2px solid currentColor; outline-offset:2px }
 #piece-price { font:400 clamp(15px,1.14vw,21px)/1.2 "Courier New",monospace }
 .selection,.specs,.more,.panel { font:400 14px/1.5 var(--sans) }
 .text-link { font:400 12px/1.5 var(--sans); letter-spacing:0; text-decoration:underline; text-underline-offset:3px; text-transform:none; padding:6px 0 }
 .sizes { display:flex; margin-top:7px; border-block:1px solid #d5d3cc }
 .sizes button { flex:1; min-height:44px; font-size:13px; letter-spacing:0 }
-.sizes button:disabled { text-decoration:line-through; cursor:default; color:#aaa59e }
+.sizes .sold-out { color:#746e65; display:flex; align-items:center; justify-content:center; gap:4px; text-decoration:line-through }
 .sizes button:enabled:hover { background:#f3f1ec }
 .sizes button[aria-pressed=true],.sizes button[aria-pressed=true]:hover { color:white; background:var(--ink) }
 .availability { margin:10px 0 17px; font-size:12px; color:#605d57 }
@@ -132,19 +143,24 @@ summary::after { content:'+'; font-size:19px; line-height:1; font-weight:300 }
 details[open] summary::after { content:'−' }
 .specs p { margin:0 12px 15px 0; color:#514d45; line-height:1.55 }
 .more h3 { margin:24px 0 12px; font:italic 400 21px Georgia,serif; letter-spacing:-.04em }
-.miniatures { display:flex; gap:9px }
-.miniatures a { width:clamp(46px,4.2vw,86px); aspect-ratio:2/3 }
-.miniatures img { width:100%; height:100%; object-fit:cover; display:block }
+.miniatures { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 12px }
+.miniatures a { display:grid; grid-template-columns:46px minmax(0,1fr); align-content:center; align-items:end; gap:3px 9px; font:400 12px/1.3 var(--sans); text-transform:none; letter-spacing:0; max-width:225px }
+.miniatures a:only-child { grid-column:1/-1 }
+.miniatures img { grid-row:1/3; width:46px; height:69px; object-fit:cover; align-self:center; display:block }
+.miniatures span:last-child { align-self:start; color:#605d57 }
+.miniatures span { overflow-wrap:anywhere }
 .miniatures a:hover { outline:1px solid; outline-offset:2px }
 .details .chapter { margin-top:12px }
 .panel { background:var(--paper); width:min(500px,94vw); padding:55px 30px 28px }
 .panel h2 { font-size:32px }
-.guide table { width:100%; font-size:13px; border-collapse:collapse; text-align:center }
+.guide table { width:100%; overflow-wrap:anywhere; font-size:13px; border-collapse:collapse; text-align:center }
 .guide :is(td,th) { padding:9px 3px; border-top:1px solid #d9d4ca; font-weight:400 }
 .guide td:first-child { font-weight:600 }
 @media(max-aspect-ratio:1/1) {
   .detail[open] { grid-template:clamp(240px,43dvh,590px) auto / 100%; overflow:auto }
-  .detail .dismiss { position:fixed; color:white; top:max(6px,env(safe-area-inset-top)); right:6px; mix-blend-mode:difference }
+  /* The tools scroll away with the portrait. Only zoom needs a fixed close button. */
+  .detail .dismiss { top:max(8px,env(safe-area-inset-top)); right:8px; width:44px; height:44px; background:#fffffff2 }
+  .detail:has(.product-image[aria-pressed=true]) .dismiss { position:fixed }
   .campaign-caption { font-size:22px }
   .campaign-caption time { font-size:10px; margin-top:5px }
   .campaign .alternate { font-size:10px }

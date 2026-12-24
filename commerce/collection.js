@@ -1,5 +1,6 @@
 import {t} from './language.js';
 import {products, money, asset, linkTo, thumbnail} from './catalogue.js';
+import {selectSize} from './restock-view.js';
 
 export const shop = document.querySelector('.shop');
 export const detail = document.querySelector('.detail');
@@ -13,12 +14,28 @@ const chapter = find('.chapter');
 const sizes = find('.sizes');
 const availability = find('.availability');
 
+function showModel(image,piece,slot) {
+  const original = asset(piece.images.model);
+  image.sizes = slot;
+  image.srcset = [480,768].map(w => thumbnail(piece,'model-'+w)+' '+w+'w').concat(original+' 1024w').join(', ');
+  image.src = original;
+}
+
+export function loadCard(card) {
+  const piece = products.find(p => p.id === card.dataset.product);
+  const image = card.querySelector('.look');
+  if (image.hasAttribute('src')) return;
+  const mobile = card.matches(':nth-child(6)') ? '94vw' : '46vw';
+  showModel(image,piece,'(max-width:800px) '+mobile+', 31vw');
+}
+
 function setZoom(zoomed) {
   for (const section of [find('.campaign'), ...find('.details').children]) {
     if (section !== productImage) section.inert = zoomed;
   }
   productImage.setAttribute('aria-pressed',String(zoomed));
   productImage.setAttribute('aria-label',zoomed ? t('reduce') : t('zoom'));
+  if (zoomed) productImage.querySelector('img').removeAttribute('srcset');
 }
 productImage.onclick = () => setZoom(productImage.getAttribute('aria-pressed') !== 'true');
 find('.guide-link').onclick = () => guide.showModal();
@@ -29,6 +46,7 @@ function renderSizes(piece) {
   body.replaceChildren();
   guide.querySelector('.fit').textContent = piece.fit;
   sizes.replaceChildren();
+  selectSize(null);
   availability.textContent = piece.variants.some(v => v.inventory) ? t('select') : t('sold');
   piece.variants.forEach((v,i) => {
     const row = body.insertRow();
@@ -37,15 +55,27 @@ function renderSizes(piece) {
     const button = document.createElement('button');
     button.textContent = v.size;
     button.dataset.variant = v.id;
-    button.disabled = !v.inventory;
-    if (button.disabled) button.setAttribute('aria-label',v.size + ' · '+t('sold'));
+    if (!v.inventory) {
+      button.className = 'sold-out';
+      button.title = t('watch');
+      button.setAttribute('aria-label',[v.size,t('sold'),t('watch')].join(' · '));
+      button.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1v1m-5.8 9.5h11.6C12 10 12 8.6 12 6a4 4 0 0 0-8 0c0 2.6 0 4-1.8 5.5ZM6.5 14q1.5 1.5 3 0"/></svg>');
+    }
     button.setAttribute('aria-pressed','false');
     button.onclick = () => {
       for (const option of sizes.children) option.setAttribute('aria-pressed',String(option === button));
-      availability.textContent = v.inventory === 1 ? t('last') : t('stock').replace('{n}',v.inventory);
+      selectSize(v);
+      if (v.inventory) availability.textContent = v.size+' · '+t('stock');
     };
     sizes.append(button);
   });
+}
+
+function cutFor(piece) {
+  if (piece.id === 'ed-route') return t('routeCut');
+  if (piece.id === 'ed-danse') return t('danseCut');
+  if (piece.id === 'ed-costume') return t('suitSizing');
+  return '';
 }
 
 function productLink(piece) {
@@ -57,26 +87,34 @@ function productLink(piece) {
 }
 
 export function showPiece(piece, scenes, index, fromShop, translating=false) {
-  const selected = translating && sizes.querySelector('[aria-pressed=true]')?.dataset.variant;
+  const selected = translating ? sizes.querySelector('[aria-pressed=true]')?.dataset.variant : history.state?.variant;
   const fullView = campaign.classList.contains('full-length');
   const top = find('.details').scrollTop;
   const scroll = detail.scrollTop;
   const scene = scenes[index];
   const time = scene.querySelector('time').textContent;
   find('#piece-name').textContent = piece.name;
-  find('#piece-description').textContent = piece.colour;
+  find('#piece-description').textContent = [piece.colour,cutFor(piece)].filter(Boolean).join(' · ');
   find('#piece-price').textContent = money(piece.price);
   for (const field of ['description','fit','materials','care']) find('.'+field).textContent = piece[field];
   find('.campaign-caption span').textContent = scene.querySelector('h2').textContent;
   find('time').textContent = time;
   setZoom(false);
-  productImage.querySelector('img').src = asset(piece.images.product);
-  productImage.querySelector('img').alt = piece.name + ' · ' + piece.colour;
+  const flat = productImage.querySelector('img');
+  flat.sizes = '(max-aspect-ratio:1/1) 27vw, 35vw';
+  flat.srcset = thumbnail(piece,'product')+' 268w, '+asset(piece.images.product)+' 1024w';
+  flat.src = asset(piece.images.product);
+  flat.alt = piece.name + ' · ' + piece.colour;
   const primary = scenes[piece.scenes[0]].querySelector('.portrait img');
   const samePhoto = piece.images.model === piece.images.editorial;
   let fullLength = translating ? fullView : fromShop || samePhoto || index !== piece.scenes[0];
   function showView() {
-    campaign.src = asset(fullLength ? piece.images.model : piece.images.editorial);
+    if (fullLength) {
+      showModel(campaign,piece,'(max-aspect-ratio:1/1) min(100vw, clamp(160px, 28.67dvh, 394px)), min(55vw, 66.67dvh)');
+    } else {
+      campaign.src = asset(piece.images.editorial);
+      campaign.removeAttribute('srcset');
+    }
     campaign.alt = fullLength ? piece.name + ' · ' + t('length') : primary.alt;
     campaign.classList.toggle('close-up',samePhoto && !fullLength);
     campaign.classList.toggle('full-length',fullLength);
@@ -85,23 +123,29 @@ export function showPiece(piece, scenes, index, fromShop, translating=false) {
   showView();
   alternate.onclick = () => { fullLength = !fullLength; showView(); };
   renderSizes(piece);
+  if (selected) [...sizes.children].find(button => button.dataset.variant === selected)?.click();
+  else if (piece.variants.every(v => !v.inventory)) sizes.firstElementChild?.click();
   miniatures.replaceChildren();
   for (const other of products.filter(p => p.collection === piece.collection && p !== piece)) {
     const link = productLink(other);
     link.title = other.name + ' · ' + money(other.price);
     const image = new Image();
-    image.src = thumbnail(other,'model');
-    image.alt = other.name;
-    image.lang = 'fr';
+    image.fetchPriority = 'low';
     image.loading = 'lazy';
-    link.append(image);
+    image.src = thumbnail(other,'model');
+    image.alt = '';
+    const name = document.createElement('span');
+    name.lang = 'fr';
+    name.textContent = other.name;
+    const price = document.createElement('span');
+    price.textContent = money(other.price);
+    link.append(image,name,price);
     miniatures.append(link);
   }
   chapter.textContent = t('chapter')+' · ' + time;
   chapter.dataset.index = index;
   chapter.hidden = !fromShop;
   if (translating) {
-    if (selected) [...sizes.children].find(button => button.dataset.variant === selected)?.click();
     find('.details').scrollTop = top;
     detail.scrollTop = scroll;
     return;
@@ -133,12 +177,24 @@ export function renderShop(category, chapters) {
     card.className = 'piece';
     card.innerHTML = '<span class="pictures"><img class="look" loading="lazy" alt=""><img class="still" loading="lazy" alt=""></span>' +
                      '<span class="piece-label"><span lang="fr"></span><span></span></span>';
-    card.querySelector('.look').src = asset(piece.images.model);
-    card.querySelector('.still').src = asset(piece.images.editorial);
+    // Alternate campaign images are only needed on hover-capable devices.
+    const still = card.querySelector('.still');
+    card.addEventListener('pointerenter',event => {
+      if (event.pointerType === 'touch' || still.hasAttribute('src')) return;
+      still.onload = () => still.classList.add('ready');
+      still.src = asset(piece.images.editorial);
+    });
     if (piece.images.model === piece.images.editorial) card.querySelector('.still').classList.add('close-up');
     const label = card.querySelector('.piece-label');
     label.firstChild.textContent = piece.name;
     label.lastChild.textContent = money(piece.price);
+    const cut = cutFor(piece);
+    if (cut) {
+      const summary = document.createElement('span');
+      summary.className = 'piece-cut';
+      summary.textContent = cut;
+      card.append(summary);
+    }
     shop.querySelector('.catalogue').append(card);
   }
 }

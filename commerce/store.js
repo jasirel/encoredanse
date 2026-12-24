@@ -1,11 +1,13 @@
 import {t,onLanguage} from './language.js';
 import {service,footer,pages,showPage} from './pages.js';
-import {transaction,showCheckout} from './checkout-view.js';
+import {transaction,showCheckout} from './checkout-view.js?v=demo2';
 import {drawer} from './bag-view.js';
 import {products} from './catalogue.js';
-import {renderShop, showPiece, detail, shop} from './collection.js';
+import {renderShop, showPiece, detail, shop, loadCard} from './collection.js';
 
 const cover = document.querySelector('.cover');
+const recovery = document.querySelector('#recovery');
+const missing = recovery.querySelector('#missing-piece');
 const story = document.querySelector('.story');
 const paths = [...story.querySelectorAll('[data-path]')];
 const links = [...document.querySelectorAll('.gender a')];
@@ -26,6 +28,38 @@ for (const path of paths) {
 
 let current, position, lastTime, pending, travel, entrance;
 let scenes = [];
+
+function loadPhoto(img, priority) {
+  if (img.hasAttribute('src')) return;
+  img.fetchPriority = priority;
+  img.src = img.dataset.src;
+}
+function loadScene(scene, priority) {
+  if (!scene) return;
+  loadPhoto(scene.querySelector('.portrait img'),priority);
+  for (const img of scene.querySelectorAll(':scope > img')) loadPhoto(img,'low');
+}
+// Native lazy loading alone also fetches photos behind a modal and sticky frame.
+const visiblePhotos = new IntersectionObserver(entries => {
+  if (detail.open || !current) return;
+  for (const {target,intersectionRatio} of entries) {
+    // Fractional scroll rounding can leave a sliver of the last scene above the shop.
+    if (intersectionRatio < .01 || !target.isConnected) continue;
+    if (target.matches('.piece')) {
+      loadCard(target);
+      visiblePhotos.unobserve(target);
+    } else if (target.parentElement === current) {
+      loadScene(target,'high');
+      loadScene(target.nextElementSibling,'low');
+    }
+  }
+},{threshold:.01});
+function observePhotos() {
+  visiblePhotos.disconnect();
+  if (detail.open || !current) return;
+  for (const scene of scenes) visiblePhotos.observe(scene);
+  for (const card of shop.querySelectorAll('.piece')) visiblePhotos.observe(card);
+}
 
 // Dissolve inside the selected half of the cover, then frame the first look.
 function revealPortrait(start, portrait) {
@@ -134,6 +168,11 @@ function storyRoute(hash, restore) {
   travel = Math.max(0,scenes.length - 1) * stride + portraitEnd;
   story.style.setProperty('--travel', travel * 100 + 'svh');
   cover.hidden = !!current;
+  document.documentElement.classList.toggle('show-cover',!current);
+  if (!current) {
+    // Warm only the two portraits used by the cover dissolves.
+    for (const path of paths) loadPhoto(path.querySelector('.portrait img'),'low');
+  }
   story.hidden = !current;
   shop.hidden = !current;
   if (current && shop.dataset.category !== category) {
@@ -178,6 +217,7 @@ function navigate(url, state = {}, replace = false) {
   route();
 }
 function route() {
+  visiblePhotos.disconnect();
   drawer.close();
   endEntrance();
   const state = history.state || {};
@@ -186,15 +226,27 @@ function route() {
   const atCheckout = query.has('commande') || query.has('confirmation');
   const page = query.get('page');
   const atService = !atCheckout && Object.hasOwn(pages,page);
-  document.querySelector('main').hidden = atCheckout || atService;
+  const piece = products.find(p => p.slug === slug);
+  const unknown = !atCheckout && !atService && slug !== null && !piece;
+  recovery.hidden = missing.hidden = !unknown;
+  document.querySelector('main').hidden = atCheckout || atService || unknown;
   service.hidden = !atService;
   footer.hidden = true;
   document.querySelector('.guide').close();
+  document.querySelector('.help-panel').close();
   document.querySelector('link[rel=canonical]').href = 'https://encoredanse.com/';
+  if (!transaction.hidden && !atCheckout) transaction.querySelector('form').reset();
   transaction.hidden = !atCheckout;
-  if (atService || atCheckout) {
+  if (atService || atCheckout || unknown) {
     cancelAnimationFrame(pending);
     pending = current = null;
+  }
+  if (unknown) {
+    detail.close();
+    document.title = t('missingPiece')+' — Encore Danse';
+    window.scrollTo(0,0);
+    missing.querySelector('h1').focus({preventScroll:true});
+    return;
   }
   if (atService) {
     detail.close();
@@ -207,7 +259,6 @@ function route() {
     showCheckout(query.get('confirmation'),navigate);
     return;
   }
-  const piece = products.find(p => p.slug === slug);
   document.querySelector('link[rel=canonical]').href = piece?.canonical_url || 'https://encoredanse.com/';
   if (piece) {
     footer.hidden = false;
@@ -220,6 +271,7 @@ function route() {
   footer.hidden = false;
   storyRoute(location.hash,state.y);
   footer.hidden = !current;
+  observePhotos();
 }
 function closePiece() {
   if (history.state?.depth) return history.go(-history.state.depth);
@@ -250,7 +302,7 @@ document.addEventListener('click',event => {
     event.preventDefault();
     const fromShop = detail.open ? history.state?.fromShop ?? true : !link.classList.contains('portrait');
     const depth = detail.open ? (history.state?.depth || 0) + 1 : 1;
-    navigate(link.href,{depth, fromShop, scene:link.dataset.index ? Number(link.dataset.index) : undefined});
+    navigate(link.href,{depth, fromShop, variant:link.dataset.variant, scene:link.dataset.index ? Number(link.dataset.index) : undefined});
   } else if (link.hash) {
     event.preventDefault();
     navigate('/'+link.hash);
@@ -261,11 +313,16 @@ onLanguage(() => {
   endEntrance();
   // Refresh the existing view in place, without navigating or moving the story.
   delete shop.dataset.category;
+  if (!missing.hidden) {
+    document.title = t('missingPiece')+' — Encore Danse';
+    return;
+  }
   if (!service.hidden || !transaction.hidden) return;
   document.title = 'Encore Danse — '+t(current?.dataset.path ?? 'homeTitle');
   if (current) {
     renderShop(current.dataset.path,scenes);
     shop.dataset.category = current.dataset.path;
+    observePhotos();
   }
   if (detail.open) {
     const slug = new URLSearchParams(location.search).get('produit');

@@ -9,9 +9,19 @@ const add = document.querySelector('.add');
 const buttons = document.querySelectorAll('.bag-icon');
 const selected = () => document.querySelector('.sizes [aria-pressed=true]');
 
-function openBag() {
+function openBag(event) {
   message.textContent = '';
   drawer.showModal();
+  const opener = event?.currentTarget;
+  if (opener?.classList.contains('entrance-bag')) {
+    // Removing the final item hides the shortcut before native focus restoration.
+    drawer.addEventListener('close', () => {
+      if (opener.hidden && !drawer.open &&
+          (document.activeElement === document.body || drawer.contains(document.activeElement))) {
+        document.querySelector('.cover:not([hidden]) .door')?.focus({preventScroll:true});
+      }
+    }, {once:true});
+  }
 }
 for (const button of buttons) button.onclick = openBag;
 drawer.querySelector('.dismiss').onclick = () => drawer.close();
@@ -33,6 +43,7 @@ add.onclick = () => {
 function render() {
   const {lines:items,count,subtotal} = bag.snapshot();
   for (const button of buttons) {
+    if (button.classList.contains('entrance-bag')) button.hidden = !count;
     button.querySelector('span').textContent = count;
     button.setAttribute('aria-label',t('bag')+' · '+count);
   }
