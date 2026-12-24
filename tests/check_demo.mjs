@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {registerHooks} from 'node:module';
 import {validCatalogue,fetchCatalogue} from '../commerce/feed.js';
-import {parseAddress} from '../commerce/address.js';
+import {parseAddress,demoMatches} from '../commerce/address.js';
 
 const read = file => readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const feed = JSON.parse(read('catalogue.json'));
@@ -50,6 +50,12 @@ const saved = new Map();
 globalThis.sessionStorage = {getItem:key=>saved.get(key),setItem:(key,value)=>saved.set(key,value)};
 const {checkout,destinations} = await import('../commerce/checkout.js');
 const {feed:active} = await import('../commerce/catalogue.js');
+for (const [query,country] of Object.entries({mad:'ES',nw16:'GB','ultima d':'PT',derniere:'FR',tanz:'DE',brux:'BE',roma:'IT',amster:'NL'})) {
+  assert.deepEqual(demoMatches(query,destinations).map(row=>row.country),[country]);
+}
+assert.deepEqual(demoMatches('Paris',['GB']),[]);
+assert.deepEqual(demoMatches('test@example.com',destinations),[]);
+assert.deepEqual(demoMatches('not a match',destinations),[]);
 const address = parseAddress('18 Example Way, London nw16xe, UK',destinations);
 assert.deepEqual(address,{street:'18 Example Way',postcode:'NW1 6XE',city:'London',country:'GB'});
 const args = {lines:[{variant:feed.products[0].variants[0],quantity:1}],contact:{email:'test@example.com'},

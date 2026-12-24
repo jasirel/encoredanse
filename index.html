@@ -262,18 +262,15 @@ body:has(dialog[open]) { overflow:hidden }
         <label data-i18n="firstName">Prénom<input required name="firstName" maxlength="70"></label>
         <label data-i18n="lastName">Nom<input required name="lastName" maxlength="70"></label>
         <div class="wide address-lookup">
-          <div class="row"><label for="street" data-i18n="street">Adresse</label>
-            <button type="button" class="text-link lookup-retry" data-i18n="changeAddress" hidden>Changer d’adresse</button>
-          </div>
-          <input required id="street" name="street" maxlength="150" autocomplete="off" aria-describedby="lookup-status">
+          <label for="street" data-i18n="street">Adresse</label>
+          <input required id="street" name="street" maxlength="150" autocomplete="shipping address-line1" role="combobox" aria-controls="addresses" aria-autocomplete="list" aria-expanded="false" aria-describedby="lookup-hint">
           <div class="address-list" id="addresses" hidden role="listbox" data-label="suggestions"></div>
-          <div id="lookup-note" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></div>
+          <div id="lookup-hint" data-i18n="lookupExample">Adresses fictives uniquement. Essayez « Paris ».</div>
           <div id="lookup-status" role="status"></div>
-          <button type="button" class="text-link lookup-manual" data-i18n="manualAddress" hidden>Mon adresse ne figure pas dans la liste</button>
         </div>
-        <label data-i18n="postcode">Code postal<input required name="postcode" maxlength="12"></label>
-        <label data-i18n="city">Ville<input required name="city" maxlength="80"></label>
-        <label class="wide" data-i18n="country">Pays<select required name="country"><option value="" data-i18n="chooseCountry">Choisir un pays</option></select></label>
+        <label data-i18n="postcode">Code postal<input required name="postcode" autocomplete="shipping postal-code" maxlength="12"></label>
+        <label data-i18n="city">Ville<input required name="city" autocomplete="shipping address-level2" maxlength="80"></label>
+        <label class="wide" data-i18n="country">Pays<select required name="country" autocomplete="shipping country"><option value="" data-i18n="chooseCountry">Choisir un pays</option></select></label>
       </fieldset>
       <fieldset class="shipping"><legend data-i18n="shipping">Livraison</legend></fieldset>
     </form>
@@ -298,7 +295,7 @@ body:has(dialog[open]) { overflow:hidden }
   </div>
 </section>
 
-<dialog class="detail" aria-labelledby="piece-name" aria-describedby="piece-description piece-price piece-demo">
+<dialog class="detail" aria-labelledby="piece-name" aria-describedby="piece-colour piece-description piece-price piece-demo">
   <button type="button" class="bag-icon" aria-haspopup="dialog" aria-label="Panier">
         <svg width="20" height="22" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M3.3 7h15.4L20 22H2L3.3 7Z"/><path d="M7 10V6a4 4 0 0 1 8 0v4"/></svg><span>0</span>
       </button>
@@ -311,11 +308,14 @@ body:has(dialog[open]) { overflow:hidden }
     </div>
   </div>
   <div class="details">
-    <button class="product-image" aria-label="Agrandir la pièce" data-label="zoom" aria-pressed="false"><img alt=""></button>
+    <button type="button" class="product-image" aria-label="Agrandir la pièce" aria-pressed="false">
+      <img alt=""><span data-i18n="garmentOnly">Pièce seule</span>
+    </button>
     <div class="product-copy" aria-live="polite">
       <h2 id="piece-name" lang="fr"></h2>
+      <p id="piece-colour"></p>
+      <p class="description" id="piece-description"></p>
       <p id="piece-price"></p>
-      <p id="piece-description"></p>
       <p id="piece-demo" class="demo-copy" data-i18n="demoPiece">Démo · Prix et caractéristiques donnés à titre indicatif.</p>
     </div>
     <div class="selection">
@@ -326,7 +326,7 @@ body:has(dialog[open]) { overflow:hidden }
       <button type="button" class="primary notify" hidden></button>
     </div>
     <div class="specs">
-      <details><summary data-i18n="fit">Description et coupe</summary><p class="description"></p><p class="fit"></p></details>
+      <details><summary data-i18n="fit">Coupe et taille</summary><p class="fit"></p></details>
       <details><summary data-i18n="care">Matières et entretien</summary><p class="materials"></p><p class="care"></p></details>
     </div>
     <nav class="piece-help" data-label="services" aria-label="La maison et ses services">

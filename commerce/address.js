@@ -45,3 +45,24 @@ export function parseAddress(text,countries) {
   if (country === 'GB') postcode = postcode.toUpperCase().replace(/\s/g,'').replace(/(.{3})$/,' $1');
   return {street,postcode,city,country};
 }
+
+// Fictional examples only. Never send partial input to a geocoder.
+export const sampleAddress = {street:'17 rue de la Dernière Danse',postcode:'75001',city:'Paris',country:'FR'};
+const examples = [
+  sampleAddress,
+  {street:'8 Rua da Última Dança',postcode:'1200-001',city:'Lisboa',country:'PT'},
+  {street:'21 Calle del Último Baile',postcode:'28010',city:'Madrid',country:'ES'},
+  {street:'4 Tanznachtstraße',postcode:'10115',city:'Berlin',country:'DE'},
+  {street:'9 rue du Dernier Bal',postcode:'1000',city:'Bruxelles',country:'BE'},
+  {street:'Via dell’Ultimo Ballo 7',postcode:'00184',city:'Roma',country:'IT'},
+  {street:'Laatstedansstraat 12',postcode:'1012 AB',city:'Amsterdam',country:'NL'},
+  {street:'18 Example Way',postcode:'NW1 6XE',city:'London',country:'GB'}
+];
+const searchKey = value => normalise(value).replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
+export function demoMatches(query,countries) {
+  const key = searchKey(query);
+  if (!key || query.includes('@')) return [];
+  return examples.filter(row => countries.includes(row.country) &&
+    [row.street,row.city,row.postcode].some(value =>
+      value.split(/\s+/).some((_,i,words) => searchKey(words.slice(i).join(' ')).startsWith(key))));
+}

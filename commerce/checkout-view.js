@@ -2,7 +2,7 @@ import {t,onLanguage,regionName} from './language.js';
 import {variants,money,thumbnail} from './catalogue.js';
 import {bag} from './bag.js';
 import {checkout,quote,shipping,destinations} from './checkout.js';
-import {parseAddress} from './address.js';
+import {parseAddress,demoMatches,sampleAddress} from './address.js';
 
 export const transaction = document.querySelector('#transaction');
 const find = selector => transaction.querySelector(selector);
@@ -12,13 +12,76 @@ const submit = find('[type=submit]');
 const edit = find('.edit-bag');
 const summary = find('.summary');
 for (const country of destinations) form.elements.country.add(new Option(regionName(country),country));
-// The demo only parses complete pasted addresses locally. Never start the search adapter.
+const street = form.elements.street;
+const list = find('#addresses');
+const status = find('#lookup-status');
+let active = -1;
+function closeSuggestions() {
+  active = -1;
+  list.hidden = true;
+  list.replaceChildren();
+  status.textContent = '';
+  street.setAttribute('aria-expanded','false');
+  street.removeAttribute('aria-activedescendant');
+}
+function suggest() {
+  closeSuggestions();
+  const query = street.value.trim();
+  if (query.length < 2) return;
+  const rows = demoMatches(query,destinations);
+  if (!rows.length) {
+    status.textContent = t('noAddress');
+    return;
+  }
+  for (const [i,row] of rows.entries()) {
+    const option = document.createElement('div');
+    option.id = 'address-'+i;
+    option.setAttribute('role','option');
+    option.setAttribute('aria-selected','false');
+    option.textContent = row.street;
+    const location = document.createElement('span');
+    location.textContent = [row.postcode,row.city,regionName(row.country)].join(' · ');
+    option.append(location);
+    option.onmousedown = event => event.preventDefault();
+    option.onclick = () => fillFields(row);
+    list.append(option);
+  }
+  list.hidden = false;
+  street.setAttribute('aria-expanded','true');
+  status.textContent = t('suggestions')+' · '+rows.length;
+}
+street.addEventListener('input',suggest);
+street.addEventListener('blur',closeSuggestions);
+street.addEventListener('keydown',event => {
+  if (event.isComposing) return;
+  if (event.key === 'Escape' && !list.hidden) {
+    event.preventDefault();
+    closeSuggestions();
+  } else if (event.key === 'Enter' && active >= 0) {
+    event.preventDefault();
+    list.children[active].click();
+  } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (list.hidden) suggest();
+    if (list.hidden) return;
+    event.preventDefault();
+    const count = list.children.length;
+    const down = event.key === 'ArrowDown';
+    active = active < 0 ? (down ? 0 : count-1) : (active + (down ? 1 : -1) + count) % count;
+    for (const option of list.children) option.setAttribute('aria-selected',String(option === list.children[active]));
+    street.setAttribute('aria-activedescendant',list.children[active].id);
+    list.children[active].scrollIntoView({block:'nearest'});
+  }
+});
+form.addEventListener('reset',closeSuggestions);
+onLanguage(closeSuggestions);
+
 function fillFields(values) {
+  closeSuggestions();
   for (const [field,value] of Object.entries(values)) form.elements[field].value = value;
 }
 find('.sample-details').onclick = () => {
   fillFields({email:'camille@example.com',firstName:'Camille',lastName:'Exemple',
-    street:'17 rue de la Dernière Danse',postcode:'75001',city:'Paris',country:'FR'});
+    ...sampleAddress});
   form.elements.email.focus();
 };
 form.elements.street.addEventListener('paste',event => {

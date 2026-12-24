@@ -52,7 +52,6 @@
 }
 @media(max-aspect-ratio:1/1) {
   .detail .bag-icon { top:max(8px,env(safe-area-inset-top)); right:52px; min-width:44px; padding-inline:5px; background:#fffffff2 }
-  .detail .details { grid-template-rows:auto auto auto auto auto }
 }
 
 #transaction { min-height:100dvh; background:#fff; color:var(--ink); color-scheme:light; font:14px/1.5 var(--sans); padding-bottom:60px }
@@ -193,15 +192,9 @@ footer nav a { padding-block:10px }
 @media(max-height:500px) { #bag .language { top:8px } }
 
 .address-lookup { min-width:0 }
-.address-lookup .row { margin-bottom:5px; flex-wrap:wrap; gap:0 12px }
-.lookup-manual,.lookup-retry { color:inherit; text-shadow:none }
-.lookup-retry { padding:5px 0; margin:-5px 0 }
-#street:read-only { border-color:transparent; padding-inline:0; height:auto; padding-block:4px; font-size:15px }
-#street:read-only ~ #lookup-status { font-size:14px; margin:0 }
-#lookup-note,#lookup-status { color:#655f57; font:12px/1.45 var(--sans); margin-top:5px }
-#lookup-note { text-align:right; font-size:11px }
+.address-lookup > label { display:block; margin-bottom:5px }
+#lookup-hint,#lookup-status { color:#655f57; font:12px/1.45 var(--sans); margin-top:5px }
 #lookup-status:empty { display:none }
-#lookup-note a { color:inherit; font:inherit; text-transform:none; letter-spacing:0; text-decoration:underline; text-underline-offset:2px; text-shadow:none }
 .address-list { background:white; border:var(--hair); border-top:none; max-height:min(32dvh,245px); overflow:auto; overscroll-behavior:contain }
 .address-list [role=option] { cursor:pointer; padding:10px 12px; font-size:14px; overflow-wrap:anywhere }
 .address-list [role=option] + [role=option] { border-top:var(--hair) }
