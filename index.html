@@ -67,13 +67,10 @@ a:focus-visible,button:focus-visible { outline:2px solid currentColor; outline-o
 .scene > img { filter:brightness(calc(.92 - .32 * var(--open))); object-position:var(--crop,50%) center }
 .portrait { position:relative; display:block; overflow:hidden; min-height:0; min-width:0; z-index:1 }
 .portrait img { object-position:50% 26% }
-.portrait .line { position:absolute; bottom:calc(var(--base) - 5px); left:50%; translate:-50% 0; white-space:nowrap; z-index:2 }
-.portrait .line::after { transform:scaleX(1) }
-.portrait:hover .line::after { transform:scaleX(.55) }
-.scene::after,button.portrait::after { content:""; position:absolute; inset:65% 0 0; background:linear-gradient(transparent,#06030180); pointer-events:none }
+.scene::after,.portrait::after { content:""; position:absolute; inset:65% 0 0; background:linear-gradient(transparent,#06030180); pointer-events:none }
 .caption { position:absolute; left:var(--edge); bottom:var(--base); z-index:2; text-shadow:0 1px 5px #0009; pointer-events:none }
-h2,.name { font:italic 400 clamp(27px,2.6vw,48px)/1.08 Georgia,serif; letter-spacing:-.035em }
-time,.tone { font:12px/1.3 "Courier New",monospace; letter-spacing:.12em; display:block; margin-top:.55rem }
+h2 { font:italic 400 clamp(27px,2.6vw,48px)/1.08 Georgia,serif; letter-spacing:-.035em }
+time { font:12px/1.3 "Courier New",monospace; letter-spacing:.12em; display:block; margin-top:.55rem }
 @media(max-aspect-ratio:1/1) {
   .scene { grid-template-columns:1fr 1fr; grid-template-rows:calc(65% + var(--open) * 19%) 1fr }
   .strip .scene { grid-template-columns:1fr 1fr; grid-template-rows:calc(var(--top,62%) + var(--open) * 23%) 1fr }
@@ -81,30 +78,14 @@ time,.tone { font:12px/1.3 "Courier New",monospace; letter-spacing:.12em; displa
   .strip .full-length .portrait img { object-position:50% var(--height,22%) }
   .count { bottom:20px }
   .portrait { grid-column:1 / -1; grid-row:1 }
-  .portrait .line { bottom:20px }
   .scene::after { top:85% }
-  .bar a,.portrait .line { font-size:10px }
+  .bar a { font-size:10px }
   .caption { bottom:20px }
 }
-dialog { position:fixed; margin:0; inset:0; max-width:none; max-height:none; height:100dvh; width:100%; border:0; background:#0b0906; color:inherit; padding:0 }
-dialog[open] { display:grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items:center }
 body:has(dialog[open]) { overflow:hidden }
-dialog::backdrop { background:#160e0955 }
-dialog img { width:100%; height:100%; min-width:0; min-height:0; object-fit:contain; grid-area:1/1 }
-dialog button.line { position:absolute; right:var(--edge); top:3.2svh; padding-block:15px }
-dialog button::after { transform:scaleX(1) }
-dialog .caption { max-width:calc((100vw - 66.667dvh)/2 - 2*var(--edge)) }
-.tone { text-transform:uppercase; font-size:11px }
-@media(max-aspect-ratio: 6/5) {
-  dialog[open] { grid-template-rows:minmax(0,1fr) auto }
-  dialog .caption { position:static; max-width:none; width:100%; padding:16px var(--edge) 22px; display:flex; align-items:center; justify-content:space-between; gap:12px }
-  .name { font-size:24px }
-  .tone { margin:0; font-size:10px }
-  dialog button.line { top:12px; text-shadow:0 1px 4px #000,0 0 10px #000 }
-}
 @media(prefers-reduced-motion:no-preference) {
   @keyframes reveal { from { opacity:0 } to { opacity:1 } }
-  .scene,dialog[open] { animation:reveal .48s ease-out }
+  .scene { animation:reveal .48s ease-out }
 }
 @media(prefers-reduced-motion:reduce) {
   .story[data-collection] { height:auto }
@@ -115,7 +96,7 @@ dialog .caption { max-width:calc((100vw - 66.667dvh)/2 - 2*var(--edge)) }
   *::before,*::after { transition:none !important }
 }
 </style>
-<link rel="stylesheet" href="/a-table/collection.css">
+<link rel="stylesheet" href="/a-table/collection.css?v=pieces-2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -144,37 +125,37 @@ dialog .caption { max-width:calc((100vw - 66.667dvh)/2 - 2*var(--edge)) }
     <div class="strip" data-path="femme" hidden>
       <div class="scene">
         <img src="/story/ladder.jpg" alt="Une nageuse remonte à bord">
-        <div class="portrait"><img src="/silk.jpg" alt="Robe ivoire dos nu sur le pont"></div>
+        <button class="portrait" aria-haspopup="dialog"><img src="/silk.jpg" alt="Robe ivoire dos nu sur le pont"><span class="view-piece" aria-hidden="true">Voir la pièce</span></button>
         <img src="/story/sauna.jpg" alt="Un sauna en cèdre face à la mer">
         <div class="caption"><h2>Les bains</h2><time>17:42</time></div>
       </div>
       <div class="scene">
         <img src="/story/road.jpg" style="--crop:38%" alt="La route en corniche">
-        <div class="portrait"><img src="/story/drive.jpg" style="--height:38%" alt="Robe noire dos nu et créoles en or dans le cabriolet"></div>
+        <button class="portrait" aria-haspopup="dialog"><img src="/story/drive.jpg" style="--height:38%" alt="Robe noire dos nu et créoles en or dans le cabriolet"><span class="view-piece" aria-hidden="true">Voir la pièce</span></button>
         <img src="/story/wind.jpg" alt="Les cheveux au vent">
         <div class="caption"><h2>En route</h2><time>19:16</time></div>
       </div>
       <div class="scene">
         <img src="/story/bread.jpg" style="--crop:68%" alt="Du pain partagé entre amis">
-        <button class="portrait" aria-haspopup="dialog"><img src="/garnet-dinner.jpg" alt="Robe drapée bordeaux"><span class="line">Voir la silhouette</span></button>
+        <button class="portrait" aria-haspopup="dialog"><img src="/garnet-dinner.jpg" alt="Robe drapée bordeaux"><span class="view-piece" aria-hidden="true">Voir la pièce</span></button>
         <img src="/story/wine.jpg" style="--crop:59%" alt="Un verre de vin blanc face à la baie">
         <div class="caption"><h2>À table</h2><time>20:38</time></div>
       </div>
       <div class="scene full-length">
         <img src="/story/taxi.jpg" alt="Les lumières du port depuis le taxi">
-        <div class="portrait"><img src="/story/steps.jpg" style="--height:30%" alt="Robe en satin chocolat dans les escaliers"></div>
+        <button class="portrait" aria-haspopup="dialog"><img src="/story/steps.jpg" style="--height:30%" alt="Robe en satin chocolat dans les escaliers"><span class="view-piece" aria-hidden="true">Voir la pièce</span></button>
         <img src="/story/terrace.jpg" alt="La foule sur une terrasse au-dessus de la mer">
         <div class="caption"><h2>L’invitation</h2><time>22:54</time></div>
       </div>
       <div class="scene">
         <img src="/story/booth.jpg" alt="La piste de danse vue depuis les platines">
-        <div class="portrait"><img src="/dance.jpg" style="--height:33%" alt="Robe noire à fines bretelles sur la piste"></div>
+        <button class="portrait" aria-haspopup="dialog"><img src="/dance.jpg" style="--height:33%" alt="Robe noire à fines bretelles sur la piste"><span class="view-piece" aria-hidden="true">Voir la pièce</span></button>
         <img src="/story/whisper.jpg" alt="Deux amies se confient un secret">
         <div class="caption"><h2>La dernière danse</h2><time>01:37</time></div>
       </div>
       <div class="scene full-length" data-chapter="encore">
         <img src="/story/street.jpg" style="--crop:38%" alt="Le dernier réverbère allumé">
-        <div class="portrait"><img src="/story/dawn.jpg" style="--height:19%" alt="En robe noire, pieds nus au bord de la mer, les chaussures à la main"></div>
+        <button class="portrait" aria-haspopup="dialog"><img src="/story/dawn.jpg" style="--height:19%" alt="En robe noire, pieds nus au bord de la mer, les chaussures à la main"><span class="view-piece" aria-hidden="true">Voir la pièce</span></button>
         <img src="/story/sea.jpg" alt="Le soleil se lève sur la mer">
         <div class="caption"><h2>Encore</h2><time>05:48</time></div>
       </div>
@@ -182,13 +163,13 @@ dialog .caption { max-width:calc((100vw - 66.667dvh)/2 - 2*var(--edge)) }
     <div class="strip" data-path="homme" hidden>
       <div class="scene">
         <img src="/riviera.jpg" style="--crop:81%" alt="Le sillage d’un bateau entre les pins de la côte">
-        <div class="portrait"><img src="/a-table/bain.jpg" alt="Chemise en lin ivoire à la sortie de l’eau"></div>
+        <button class="portrait" aria-haspopup="dialog"><img src="/a-table/bain.jpg" alt="Chemise en lin ivoire à la sortie de l’eau"><span class="view-piece" aria-hidden="true">Voir la pièce</span></button>
         <img src="/sail.jpg" alt="La voile dans la lumière dorée du soir">
         <div class="caption"><h2>Les bains</h2><time>17:42</time></div>
       </div>
       <div class="scene">
         <img src="/terrace.jpg" alt="La baie à la lumière des bougies">
-        <button class="portrait" aria-haspopup="dialog"><img src="/a-table/homme.jpg" alt="Costume bleu nuit et débardeur ivoire"><span class="line">Voir la silhouette</span></button>
+        <button class="portrait" aria-haspopup="dialog"><img src="/a-table/homme.jpg" alt="Costume bleu nuit et débardeur ivoire"><span class="view-piece" aria-hidden="true">Voir la pièce</span></button>
         <img src="/after-dinner.jpg" style="--crop:43%" alt="Sous la table, un talon noir et un pan de robe bordeaux">
         <div class="caption"><h2>À table</h2><time>20:38</time></div>
       </div>
@@ -209,33 +190,30 @@ dialog .caption { max-width:calc((100vw - 66.667dvh)/2 - 2*var(--edge)) }
   </div>
 </section>
 </main>
-<dialog aria-labelledby="garment">
-  <img alt="">
-  <div class="caption"><div class="name" id="garment"></div><div class="tone"></div></div>
-  <button class="line" type="button" autofocus>Retour au dîner</button>
-</dialog>
-<dialog class="detail" aria-labelledby="piece-name">
-  <div class="photos">
-    <div class="still-frame"><img class="still" alt=""></div>
-    <img class="look" alt="">
+<dialog class="detail" aria-labelledby="piece-name" aria-describedby="piece-description piece-price">
+  <button class="dismiss" aria-label="Fermer" autofocus></button>
+  <div class="campaign">
+    <div class="campaign-frame">
+      <img class="campaign-image" alt="">
+      <div class="campaign-caption"><span></span><time></time></div>
+      <button class="alternate line"></button>
+    </div>
   </div>
   <div class="details">
-    <button class="dismiss line" autofocus>Fermer</button>
-    <h2 id="piece-name"></h2>
-    <p class="description"></p>
-    <p class="price"></p>
-    <button class="chapter line">Voir le chapitre</button>
+    <button class="product-image" aria-label="Agrandir la pièce" aria-pressed="false"><img alt=""></button>
+    <div class="product-copy" aria-live="polite">
+      <h2 id="piece-name"></h2>
+      <p id="piece-description"></p>
+      <p id="piece-price"></p>
+      <button class="chapter line">Voir le chapitre</button>
+    </div>
+    <div class="miniatures" role="group" aria-label="Les pièces de la collection"></div>
   </div>
 </dialog>
-<script src="/a-table/collection.js"></script>
+<script src="/a-table/collection.js?v=pieces-2"></script>
 <script>
 const cover = document.querySelector('.cover');
 const story = document.querySelector('.story');
-const dialog = document.querySelector('dialog');
-const looks = {
-  femme: ['/a-table/robe.jpg','La robe drapée','Bordeaux'],
-  homme: ['/a-table/costume.jpg','Le costume','Bleu nuit']
-};
 const paths = [...story.querySelectorAll('[data-path]')];
 const links = [...document.querySelectorAll('.gender a')];
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -352,7 +330,6 @@ function update(now) {
 function route() {
   cancelAnimationFrame(pending);
   pending = position = lastTime = null;
-  if (dialog.open) dialog.close();
   if (detail.open) detail.close();
   endEntrance();
   const inShop = location.hash.startsWith('#collection-');
@@ -393,18 +370,6 @@ function route() {
   if (start) revealPortrait(start, portrait);
   schedule();
 }
-for (const path of paths) {
-  path.querySelector('button').onclick = () => {
-    const [image, name, color] = looks[path.dataset.path];
-    dialog.querySelector('img').src = image;
-    dialog.querySelector('img').alt = name + ' en pied';
-    dialog.querySelector('.name').textContent = name;
-    dialog.querySelector('.tone').textContent = color;
-    dialog.showModal();
-  };
-}
-dialog.querySelector('button').onclick = () => dialog.close();
-dialog.onclick = event => { if (event.target === dialog) dialog.close() };
 window.addEventListener('hashchange',route);
 history.scrollRestoration = 'manual';
 window.addEventListener('scroll',schedule,{passive:true});
